@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="view-mode.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aurex Prime | My Account</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#070b14;--panel:#0e1422;--raise:#141c2e;--line:#232e45;--text:#eef2f8;--muted:#9aa6bb;--accent:#00d2ff;--ok:#4ade80;--warn:#fbbf24;--bad:#ff8a8a;--r:10px}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font:16px/1.55 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+h1,h2,h3,.brand{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;letter-spacing:.01em}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+header{background:rgba(14,20,34,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50}
+.bar{max-width:1180px;margin:0 auto;padding:.8rem 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.brand{font-size:1.35rem;font-weight:700;line-height:1}
+.brand small{display:block;font-family:Barlow,sans-serif;font-size:.75rem;font-weight:500;color:var(--accent);margin-top:.15rem}
+.top-nav ul{display:flex;list-style:none;padding:0;gap:1.4rem;flex-wrap:wrap}
+.top-nav a{color:var(--muted);font-weight:500;font-size:.95rem;transition:color .15s}
+.top-nav a:hover,.top-nav a[aria-current]{color:var(--accent)}
+
+.wrap{max-width:1180px;margin:0 auto;padding:1.75rem 1.25rem 4rem;display:grid;grid-template-columns:270px 1fr;gap:1.75rem;align-items:start}
+.crumbs{grid-column:1/-1;color:var(--muted);font-size:.88rem}
+.crumbs a:hover{color:var(--accent)}
+
+.side{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.25rem;position:sticky;top:5.5rem}
+.who{display:flex;gap:.85rem;align-items:center;padding-bottom:1.1rem;border-bottom:1px solid var(--line);margin-bottom:.75rem}
+.av{position:relative;width:64px;height:64px;border-radius:50%;border:2px solid var(--accent);overflow:hidden;background:var(--raise);padding:0;flex:none}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av span{position:absolute;inset:auto 0 0;background:rgba(7,11,20,.75);font-size:.65rem;font-weight:600;padding:.1rem 0;text-align:center}
+.who b{display:block;font-family:"Barlow Semi Condensed",sans-serif;font-size:1.1rem;line-height:1.2;overflow-wrap:anywhere}
+.who small{color:var(--muted);font-size:.85rem}
+.menu{display:flex;flex-direction:column;gap:.15rem}
+.menu a,.menu button{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.6rem .75rem;border-radius:8px;color:var(--muted);font-weight:500;background:none;border:0;text-align:left;width:100%}
+.menu a:hover,.menu button:hover{background:var(--raise);color:var(--text)}
+.menu a[aria-current]{background:var(--raise);color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:.5rem 0}
+.pip{width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.pip.ok{background:var(--ok)}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.75rem}
+.panel>header{all:unset;display:block;margin-bottom:1.4rem}
+.panel h1{font-size:1.7rem;line-height:1.15}
+.panel>header p{color:var(--muted);margin-top:.25rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 1.1rem}
+.field{margin-bottom:1.1rem}
+label{display:block;font-size:.88rem;font-weight:500;color:var(--muted);margin-bottom:.35rem}
+input[type=text],input[type=email],input[type=tel],input[type=password],textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);padding:.7rem .9rem;border-radius:var(--r);font:inherit;transition:border-color .15s}
+input:hover,textarea:hover{border-color:#34425f}
+input:focus,textarea:focus{border-color:var(--accent);outline:2px solid rgba(0,210,255,.25);outline-offset:0}
+input[aria-invalid=true],textarea[aria-invalid=true]{border-color:var(--bad)}
+textarea{resize:vertical;min-height:5rem}
+.err{display:block;color:var(--bad);font-size:.82rem;min-height:0;margin-top:.25rem}
+.hint{color:var(--muted);font-size:.88rem}
+.btn{background:var(--accent);color:#04111a;border:0;padding:.7rem 1.3rem;border-radius:var(--r);font-weight:600;transition:filter .15s,transform .1s}
+.btn:hover:not(:disabled){filter:brightness(1.08)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;border:1px solid var(--accent);color:var(--accent)}
+.btn.quiet{background:var(--raise);color:var(--text);border:1px solid var(--line)}
+.actions{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;margin-top:.5rem}
+.msg{font-size:.88rem;min-height:1.2rem}.msg.good{color:var(--ok)}.msg.bad{color:var(--bad)}
+
+.chip{font-size:.78rem;font-weight:600;padding:.15rem .65rem;border-radius:999px;border:1px solid;white-space:nowrap}
+.chip.ok{color:var(--ok);border-color:rgba(74,222,128,.5);background:rgba(74,222,128,.08)}
+.chip.no{color:var(--warn);border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.08)}
+
+.meter{display:grid;grid-template-columns:auto 1fr auto;gap:.75rem;align-items:center;background:var(--raise);border:1px solid var(--line);border-radius:var(--r);padding:.9rem 1rem;margin-bottom:1.25rem}
+.meter b{font-family:"Barlow Semi Condensed",sans-serif;font-size:1.05rem}
+.track{height:8px;background:var(--bg);border-radius:99px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--accent);transition:width .35s}
+.steps{list-style:none;padding:0;display:flex;gap:1.25rem;flex-wrap:wrap;margin:-.5rem 0 1.5rem;font-size:.88rem;color:var(--muted)}
+.steps li.done{color:var(--text)}.steps li::before{content:"○ "}.steps li.done::before{content:"✓ ";color:var(--ok)}
+
+.vrow{display:grid;grid-template-columns:1fr auto auto;gap:.5rem 1rem;align-items:center;padding:1.1rem 0;border-top:1px solid var(--line)}
+.vrow h3{font-size:1.1rem}
+.vbox{grid-column:1/-1;background:var(--raise);border:1px dashed var(--line);border-radius:var(--r);padding:1rem}
+.demo{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.35);color:var(--warn);border-radius:8px;padding:.5rem .8rem;font-size:.88rem;margin-bottom:.8rem}
+.demo strong{color:var(--text);letter-spacing:.2rem;font-size:1.05rem}
+.inline{display:flex;gap:.6rem}.inline input{max-width:11rem;text-align:center;letter-spacing:.35rem;font-size:1.2rem;font-weight:600}
+.agree{display:flex;gap:.7rem;align-items:flex-start;cursor:pointer;color:var(--text);font-size:.95rem;margin:1.1rem 0 .9rem}
+.agree input{width:18px;height:18px;margin-top:.2rem;accent-color:var(--accent);flex:none}
+.tips{margin:1.5rem 0 0;padding:1rem 1.1rem 1rem 2rem;background:var(--raise);border-radius:var(--r);font-size:.88rem;color:var(--muted)}
+
+dialog{margin:auto;width:min(92vw,400px);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:1.5rem}
+dialog::backdrop{background:rgba(4,7,12,.75)}
+dialog h2{font-size:1.3rem;margin-bottom:1rem}
+.prev{width:112px;height:112px;border-radius:50%;border:2px solid var(--accent);overflow:hidden;margin:0 auto 1rem;background:var(--raise)}
+.prev img{width:100%;height:100%;object-fit:cover;display:block}
+.tools{display:flex;justify-content:center;align-items:center;gap:1rem;margin-bottom:1rem;font-size:.88rem;color:var(--muted)}
+.tools input{accent-color:var(--accent);width:110px}
+.avgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin:.9rem 0 1.25rem}
+.avgrid button{aspect-ratio:1;border-radius:50%;border:2px solid transparent;padding:0;overflow:hidden;background:var(--raise)}
+.avgrid button[aria-pressed=true]{border-color:var(--accent)}
+.avgrid img{width:100%;height:100%;display:block}
+.dlg-actions{display:flex;gap:.6rem}.dlg-actions .btn{flex:1}
+
+#toast{position:fixed;left:50%;bottom:1.5rem;transform:translate(-50%,2rem);background:var(--raise);border:1px solid var(--ok);color:var(--text);padding:.65rem 1.1rem;border-radius:var(--r);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:99}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+footer{border-top:1px solid var(--line);padding:2rem 1.25rem;text-align:center;color:var(--muted);font-size:.9rem}
+
+@media (max-width:860px){
+ .wrap{grid-template-columns:1fr}
+ .side{position:static;padding:1rem}
+ .menu{flex-direction:row;overflow-x:auto;gap:.4rem}
+ .menu a,.menu button{white-space:nowrap;width:auto}
+ .menu hr{display:none}
+ .menu a[aria-current]{box-shadow:none;outline:1px solid var(--accent)}
+}
+@media (max-width:560px){.grid2{grid-template-columns:1fr}.panel{padding:1.25rem}.vrow{grid-template-columns:1fr auto}.vrow .btn{grid-column:1/-1}.meter{grid-template-columns:1fr auto}.meter .track{grid-column:1/-1;order:3}}
+</style>
+  <script src="header.js"></script>
+  <script src="verify-config.js"></script>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="index.html" style="display:flex;align-items:center;line-height:0"><img src="aurex-logo.png" alt="Aurex Prime - PC Parts &amp; Accessories" style="height:56px;width:auto;display:block"></a>
+    <nav class="top-nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="product.html">Products</a></li>
+        <li><a href="about-us.html">About Us</a></li>
+        <li><a href="checkout.html">Checkout</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="track.html">My Orders</a></li>
+        <li><a href="profile.html" aria-current="page">Account</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <p class="crumbs"><a href="index.html">Home</a> / My account</p>
+
+  <aside class="side">
+    <div class="who">
+      <button class="av" id="avBtn" type="button" aria-label="Change profile photo"><img id="avSide" alt=""><span>Edit</span></button>
+      <div><b id="sName">&nbsp;</b><small id="sUser"></small></div>
+    </div>
+    <nav class="menu" id="menu" aria-label="Account">
+      <a href="#profile">Personal details</a>
+      <a href="#verify">Verification <i class="pip" id="sPip"></i></a>
+      <a href="#security">Password</a>
+      <hr>
+      <a href="track.html">My orders</a>
+      <a href="checkout.html">Checkout</a>
+      <button type="button" id="logout">Log out</button>
+    </nav>
+  </aside>
+
+  <main>
+    <!-- Personal details -->
+    <section class="panel" id="profile" aria-labelledby="h-profile">
+      <header><h1 id="h-profile">Personal details</h1><p>We use these for delivery and to contact you about your orders.</p></header>
+      <form id="pForm" novalidate>
+        <div class="grid2">
+          <div class="field"><label for="fullName">Full name</label><input type="text" id="fullName" autocomplete="name" placeholder="Juan Dela Cruz"><small class="err" id="e-fullName"></small></div>
+          <div class="field"><label for="username">Username</label><input type="text" id="username" autocomplete="username"><small class="err" id="e-username"></small></div>
+          <div class="field"><label for="email">Email</label><input type="email" id="email" autocomplete="email" placeholder="you@gmail.com"><small class="err" id="e-email"></small></div>
+          <div class="field"><label for="phone">Mobile number</label><input type="tel" id="phone" autocomplete="tel" placeholder="09123456789"><small class="err" id="e-phone"></small></div>
+        </div>
+        <div class="field"><label for="address">Delivery address</label><textarea id="address" autocomplete="street-address" placeholder="House/Unit no., Street, Barangay, City, Province"></textarea><small class="err" id="e-address"></small></div>
+        <div class="actions"><button class="btn" type="submit">Save changes</button><span class="msg" id="saveMsg" role="status"></span></div>
+        <p class="hint" style="margin-top:.75rem">If you change your email or mobile number, you’ll need to verify it again.</p>
+      </form>
+    </section>
+
+    <!-- Verification -->
+    <section class="panel" id="verify" aria-labelledby="h-verify" hidden>
+      <header><h1 id="h-verify">Verification</h1><p>Verify your email and mobile number to place orders. It keeps your account and orders safe from scams.</p></header>
+      <div class="meter"><b id="trustLabel">Unverified</b><div class="track"><i id="trustBar"></i></div><b id="trustPct">0%</b></div>
+      <ul class="steps"><li id="ckProfile">Details saved</li><li id="ckEmail">Email verified</li><li id="ckPhone">Mobile verified</li><li id="ckConfirm">Details confirmed</li></ul>
+      <div id="vrows"></div>
+      <div class="vrow" style="display:block">
+        <h3>Confirm your details <span class="chip no" id="confirmBadge">Not confirmed</span></h3>
+        <label class="agree"><input type="checkbox" id="confirmCheck"><span>My name, email, mobile number and address are correct. I understand false information may lead to order cancellation.</span></label>
+        <div class="actions"><button class="btn" id="confirmBtn" type="button" disabled>Confirm my details</button><span class="msg" id="confirmMsg" role="status"></span></div>
+      </div>
+      <ul class="tips"><li>Never share verification codes, even with someone claiming to be Aurex Prime staff.</li><li>We will never ask for your card CVV or password by chat or SMS.</li></ul>
+    </section>
+
+    <!-- Password -->
+    <section class="panel" id="security" aria-labelledby="h-sec" hidden>
+      <header><h1 id="h-sec">Password</h1><p>Use a password you don’t use on other sites.</p></header>
+      <form id="pwForm" novalidate style="max-width:420px">
+        <div class="field"><label for="curPw">Current password</label><input type="password" id="curPw" autocomplete="current-password"><small class="err" id="e-curPw"></small></div>
+        <div class="field"><label for="newPw">New password</label><input type="password" id="newPw" autocomplete="new-password"><small class="err" id="e-newPw"></small><span class="hint">At least 8 characters.</span></div>
+        <div class="field"><label for="cfmPw">Confirm new password</label><input type="password" id="cfmPw" autocomplete="new-password"><small class="err" id="e-cfmPw"></small></div>
+        <label class="agree" style="margin-top:0"><input type="checkbox" id="showPw"><span>Show passwords</span></label>
+        <div class="actions"><button class="btn" type="submit">Update password</button><span class="msg" id="pwMsg" role="status"></span></div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<footer><b class="brand">AUREX PRIME</b><br>Email: aurexprime@gmail.com | Phone: +63 912 345 6789</footer>
+
+<dialog id="avDlg" aria-labelledby="avTitle">
+  <h2 id="avTitle">Profile photo</h2>
+  <div class="prev"><img id="avPrev" alt="Photo preview"></div>
+  <div class="tools">
+    <label style="margin:0;display:flex;align-items:center;gap:.4rem">Zoom <input type="range" id="zoom" min="1" max="2.5" step=".05" value="1"></label>
+    <button class="btn quiet" type="button" id="rot" style="padding:.35rem .8rem">Rotate</button>
+  </div>
+  <button class="btn quiet" type="button" id="upBtn" style="width:100%">Upload a photo</button>
+  <input type="file" id="file" accept="image/*" hidden>
+  <p class="hint" style="text-align:center;margin-top:.9rem">or pick an avatar</p>
+  <div class="avgrid" id="avGrid"></div>
+  <div class="dlg-actions"><button class="btn quiet" type="button" id="avCancel">Cancel</button><button class="btn" type="button" id="avSave">Save photo</button></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===== SETTINGS =====
+   Real delivery is configured in verify-config.js (EmailJS for email, your own endpoint for SMS).
+   A channel that is not configured falls back to DEMO mode: the code is shown on screen and nothing is sent. */
+const CFG = window.AUREX_VERIFY || {};
+const EMAILJS = CFG.emailjs || {};
+const EMAIL_LIVE = !!(EMAILJS.serviceId && EMAILJS.templateId && EMAILJS.publicKey);
+const SMS_LIVE = !!CFG.smsEndpoint;
+const isDemo = kind => !(kind === 'email' ? EMAIL_LIVE : SMS_LIVE);
+const LOGIN_PAGE = 'index.html?signin=1&next=profile.html', HOME_PAGE = 'index.html';
+const CODE_TTL = (CFG.codeMinutes || 5) * 60 * 1000, RESEND = 30, MAX_TRIES = 5;
+
+const $ = id => document.getElementById(id);
+const read = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+const uname = (localStorage.getItem('aurex_logged_in_user') || localStorage.getItem('Aurex_logged_in_user') || '').trim();
+if (!uname || uname.toLowerCase() === 'guest') location.replace(LOGIN_PAGE);
+
+const pkey = u => 'aurex_profile_' + u.toLowerCase();
+let users = read('aurex_users', []);
+let me = users.find(u => u.user.toLowerCase() === uname.toLowerCase()) ||
+  { user: uname, pass: '', name: uname, avatar: '' };
+let prof = read(pkey(me.user), {});
+const validEmail = v => /^\S+@\S+\.\S+$/.test(v);
+if (!prof.email && validEmail(me.contact || '')) prof.email = me.contact.toLowerCase();
+if (!prof.phone && me.phone && me.phone !== 'Not set') prof.phone = me.phone;
+if (!prof.fullName && me.name) prof.fullName = me.name;
+const defAvatar = s => 'https://api.dicebear.com/7.x/bottts/svg?seed=' + encodeURIComponent(s);
+
+function persist() {
+  me.name = prof.fullName || me.name;
+  if (prof.email) me.contact = prof.email;
+  if (prof.phone) me.phone = prof.phone;
+  if (!users.includes(me)) users.push(me);
+  localStorage.setItem('aurex_users', JSON.stringify(users));
+  localStorage.setItem(pkey(me.user), JSON.stringify(prof));
+}
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
+function setMsg(id, t, good) { const el = $(id); el.textContent = t; el.className = 'msg ' + (good ? 'good' : 'bad'); }
+function fieldErr(id, t) { const i = $(id), e = $('e-' + id); e.textContent = t || ''; i.setAttribute('aria-invalid', t ? 'true' : 'false'); return !t; }
+function normPhone(v) { v = v.replace(/[\s-]/g, ''); if (v.startsWith('+63')) v = '0' + v.slice(3); return /^09\d{9}$/.test(v) ? v : null; }
+function mask(k, v) { if (k === 'email') { const [n, d] = v.split('@'); return n.slice(0, 2) + '***@' + d; } return v.slice(0, 4) + '***' + v.slice(-3); }
+function genCode() { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(a[0] % 1e6).padStart(6, '0'); }
+/* Sends the code. Returns true when it was really delivered, false when this channel is in demo mode. Throws on failure. */
+async function sendCodeToServer(kind, target, code) {
+  const mins = Math.round(CODE_TTL / 60000);
+  if (kind === 'email' && EMAIL_LIVE) {
+    const r = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ service_id: EMAILJS.serviceId, template_id: EMAILJS.templateId, user_id: EMAILJS.publicKey,
+        template_params: { to_email: target, to_name: prof.fullName || me.user, code, minutes: mins, site_name: 'Aurex Prime' } })
+    });
+    if (!r.ok) throw new Error('email send failed: ' + (await r.text()));
+    return true;
+  }
+  if (kind === 'phone' && SMS_LIVE) {
+    const r = await fetch(CFG.smsEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone: target, message: 'Your Aurex Prime verification code is ' + code + '. It expires in ' + mins + ' minutes. Never share it.' }) });
+    if (!r.ok) throw new Error('sms send failed');
+    return true;
+  }
+  return false;
+}
+
+/* ---------- Tabs (#profile, #verify, #security) ---------- */
+const tabs = ['profile', 'verify', 'security'];
+function route() {
+  const id = tabs.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'profile';
+  tabs.forEach(t => $(t).hidden = t !== id);
+  document.querySelectorAll('#menu a[href^="#"]').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + id));
+}
+addEventListener('hashchange', route);
+
+/* ---------- Render ---------- */
+const kinds = { email: ['Email', 'Send code'], phone: ['Mobile number', 'Send SMS code'] };
+$('vrows').innerHTML = Object.entries(kinds).map(([k, [label, btn]]) => `
+  <div class="vrow"><div><h3>${label}</h3><p class="hint" id="${k}Target"></p></div>
+    <span class="chip no" id="${k}Badge">Not verified</span><button class="btn ghost" type="button" id="${k}Send">${btn}</button>
+    <div class="vbox" id="${k}Box" hidden><p class="demo" id="${k}Demo"></p>
+      <label for="${k}Code">Enter the 6-digit code</label>
+      <div class="inline"><input type="text" id="${k}Code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="------"><button class="btn" type="button" id="${k}Verify">Verify</button></div>
+      <p class="msg" id="${k}Msg" role="status"></p></div></div>`).join('');
+
+function render() {
+  const avatar = me.avatar || defAvatar(me.user);
+  $('avSide').src = avatar;
+  $('sName').textContent = prof.fullName || me.user;
+  $('sUser').textContent = '@' + me.user;
+  $('fullName').value = prof.fullName || '';
+  $('username').value = me.user;
+  $('email').value = prof.email || '';
+  $('phone').value = prof.phone || '';
+  $('address').value = prof.address || '';
+
+  const saved = !!(prof.fullName && prof.email && prof.phone && prof.address);
+  for (const k in kinds) {
+    const ok = !!prof[k + 'Verified'];
+    $(k + 'Badge').textContent = ok ? 'Verified ✓' : 'Not verified';
+    $(k + 'Badge').className = 'chip ' + (ok ? 'ok' : 'no');
+    $(k + 'Send').hidden = ok;
+    const ready = k === 'email' ? validEmail(prof.email || '') : !!normPhone(prof.phone || '');
+    $(k + 'Target').textContent = !ready ? 'Save your ' + (k === 'email' ? 'email address' : 'mobile number') + ' in Personal details first.' :
+      ok ? mask(k, prof[k]) + ' is verified.' : 'We’ll send a code to ' + mask(k, prof[k]) + '.';
+    if (!ready) $(k + 'Send').disabled = true; else if (!$(k + 'Send').dataset.wait) $(k + 'Send').disabled = false;
+    if (ok) $(k + 'Box').hidden = true;
+  }
+  const both = !!(prof.emailVerified && prof.phoneVerified), conf = !!prof.confirmed;
+  $('confirmBadge').textContent = conf ? 'Confirmed ✓' : 'Not confirmed';
+  $('confirmBadge').className = 'chip ' + (conf ? 'ok' : 'no');
+  $('confirmCheck').disabled = !both || conf;
+  $('confirmCheck').checked = conf || ($('confirmCheck').checked && both);
+  $('confirmBtn').disabled = !both || conf || !$('confirmCheck').checked;
+  if (!both && !conf) setMsg('confirmMsg', 'Verify your email and mobile number first.', false);
+
+  const checks = { ckProfile: saved, ckEmail: !!prof.emailVerified, ckPhone: !!prof.phoneVerified, ckConfirm: conf };
+  let n = 0;
+  for (const id in checks) { $(id).classList.toggle('done', checks[id]); if (checks[id]) n++; }
+  const pct = n * 25;
+  $('trustBar').style.width = pct + '%';
+  $('trustPct').textContent = pct + '%';
+  $('trustLabel').textContent = pct === 100 ? 'Fully verified' : pct >= 50 ? 'Partly verified' : 'Unverified';
+  $('sPip').classList.toggle('ok', pct === 100);
+}
+
+/* ---------- Save personal details ---------- */
+$('pForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const fullName = $('fullName').value.trim(), user = $('username').value.trim(),
+    email = $('email').value.trim().toLowerCase(), phone = normPhone($('phone').value), address = $('address').value.trim();
+  const taken = users.some(u => u !== me && u.user.toLowerCase() === user.toLowerCase());
+  const ok = [
+    fieldErr('fullName', fullName ? '' : 'Enter your full name.'),
+    fieldErr('username', !user ? 'Enter a username.' : taken ? 'That username is taken.' : (user !== me.user && !/^[\w.]{3,20}$/.test(user)) ? 'Use 3–20 letters, numbers, dots or underscores.' : ''),
+    fieldErr('email', validEmail(email) ? '' : 'Enter a valid email address.'),
+    fieldErr('phone', phone ? '' : 'Enter a PH mobile number, e.g. 09123456789.'),
+    fieldErr('address', address ? '' : 'Enter your delivery address.')
+  ].every(Boolean);
+  if (!ok) return setMsg('saveMsg', 'Fix the highlighted fields.', false);
+
+  if (email !== prof.email) { prof.emailVerified = false; prof.confirmed = false; }
+  if (phone !== prof.phone) { prof.phoneVerified = false; prof.confirmed = false; }
+  if (user !== me.user) {
+    localStorage.removeItem(pkey(me.user));
+    /* keep this account's orders: they are stored under the lowercase username */
+    const o = me.user.toLowerCase(), n = user.toLowerCase();
+    if (o !== n) {
+      try {
+        const mine = JSON.parse(localStorage.getItem('userOrders_' + o) || 'null');
+        if (mine) { mine.forEach(x => x.userKey = n); localStorage.setItem('userOrders_' + n, JSON.stringify(mine)); localStorage.removeItem('userOrders_' + o); }
+        const all = JSON.parse(localStorage.getItem('all_platform_orders') || 'null');
+        if (all) { all.forEach(x => { if (x.userKey === o) x.userKey = n; }); localStorage.setItem('all_platform_orders', JSON.stringify(all)); }
+      } catch (e) {}
+    }
+    me.user = user;
+    localStorage.setItem('aurex_logged_in_user', user);
+  }
+  Object.assign(prof, { fullName, email, phone, address });
+  persist(); render();
+  setMsg('saveMsg', '', true); toast('Changes saved');
+});
+
+/* ---------- Email / phone verification ---------- */
+const pending = {};
+function setupVerify(kind) {
+  const send = $(kind + 'Send'), box = $(kind + 'Box'); let timer;
+  send.addEventListener('click', async () => {
+    const target = prof[kind], code = genCode();
+    pending[kind] = { code, target, expires: Date.now() + CODE_TTL, tries: 0 };
+    send.disabled = true; const oldLabel = send.textContent; send.textContent = 'Sending…';
+    let delivered;
+    try { delivered = await sendCodeToServer(kind, target, code); }
+    catch (e) { delete pending[kind]; send.textContent = oldLabel; send.disabled = false; box.hidden = false; $(kind + 'Demo').hidden = true;
+      return setMsg(kind + 'Msg', 'We couldn’t send the code. Check your ' + (kind === 'email' ? 'email address' : 'mobile number') + ' and try again.', false); }
+    box.hidden = false;
+    $(kind + 'Demo').hidden = delivered;
+    if (!delivered) $(kind + 'Demo').innerHTML = 'Demo mode: no real ' + (kind === 'email' ? 'email' : 'SMS') + ' is sent. Your code is <strong>' + code + '</strong>';
+    $(kind + 'Code').value = ''; $(kind + 'Code').focus();
+    setMsg(kind + 'Msg', delivered ? 'Code sent to ' + mask(kind, target) + '. It expires in ' + Math.round(CODE_TTL / 60000) + ' minutes.' : 'Code ready. It expires in ' + Math.round(CODE_TTL / 60000) + ' minutes.', true);
+    let s = RESEND; send.disabled = true; send.dataset.wait = 1; clearInterval(timer);
+    timer = setInterval(() => {
+      send.textContent = 'Resend in ' + s + 's';
+      if (--s < 0) { clearInterval(timer); delete send.dataset.wait; send.textContent = 'Resend code'; send.disabled = false; }
+    }, 1000);
+  });
+  $(kind + 'Verify').addEventListener('click', () => {
+    const p = pending[kind], v = $(kind + 'Code').value.trim(), m = t => setMsg(kind + 'Msg', t, false);
+    if (!p) return m('Request a code first.');
+    if (p.target !== prof[kind]) return m('Your details changed. Request a new code.');
+    if (Date.now() > p.expires) { delete pending[kind]; return m('Code expired. Request a new one.'); }
+    if (!/^\d{6}$/.test(v)) return m('Enter the 6-digit code.');
+    if (v !== p.code) {
+      if (++p.tries >= MAX_TRIES) { delete pending[kind]; return m('Too many wrong attempts. Request a new code.'); }
+      return m('Wrong code. ' + (MAX_TRIES - p.tries) + ' attempts left.');
+    }
+    delete pending[kind];
+    prof[kind + 'Verified'] = true; prof[kind + 'VerifiedAt'] = new Date().toISOString(); prof[kind + 'VerifiedValue'] = prof[kind];
+    persist(); render(); toast((kind === 'email' ? 'Email' : 'Mobile number') + ' verified');
+  });
+  $(kind + 'Code').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); });
+}
+Object.keys(kinds).forEach(setupVerify);
+
+$('confirmCheck').addEventListener('change', () => { $('confirmBtn').disabled = !$('confirmCheck').checked; });
+$('confirmBtn').addEventListener('click', () => {
+  if (!prof.emailVerified || !prof.phoneVerified) return;
+  prof.confirmed = true; prof.confirmedAt = new Date().toISOString();
+  persist(); render(); setMsg('confirmMsg', 'Your account is fully verified.', true);
+});
+
+/* ---------- Password ---------- */
+$('showPw').addEventListener('change', e => ['curPw', 'newPw', 'cfmPw'].forEach(id => $(id).type = e.target.checked ? 'text' : 'password'));
+$('pwForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const cur = $('curPw').value, nw = $('newPw').value, cf = $('cfmPw').value;
+  const ok = [
+    fieldErr('curPw', !me.pass || cur === me.pass ? '' : 'That isn’t your current password.'),
+    fieldErr('newPw', nw.length < 8 ? 'Use at least 8 characters.' : nw === cur ? 'Choose a different password.' : ''),
+    fieldErr('cfmPw', nw === cf ? '' : 'Passwords don’t match.')
+  ].every(Boolean);
+  if (!ok) return setMsg('pwMsg', '', false);
+  me.pass = nw; persist(); e.target.reset(); setMsg('pwMsg', '', true); toast('Password updated');
+});
+
+/* ---------- Profile photo ---------- */
+const dlg = $('avDlg'), prev = $('avPrev');
+let pick = '', zoom = 1, rot = 0;
+const seeds = ['Felix', 'Aneka', 'Zack', 'Milo', 'Luna', 'Cleo', 'Sam', 'Charlie'];
+function tf() { prev.style.transform = `scale(${zoom}) rotate(${rot}deg)`; }
+function choose(url) {
+  pick = url; prev.src = url; zoom = 1; rot = 0; $('zoom').value = 1; tf();
+  document.querySelectorAll('#avGrid button').forEach(b => b.setAttribute('aria-pressed', b.dataset.url === url));
+}
+$('avGrid').innerHTML = seeds.map(s => `<button type="button" data-url="${defAvatar(s)}" aria-pressed="false" aria-label="Avatar ${s}"><img src="${defAvatar(s)}" alt=""></button>`).join('');
+$('avGrid').addEventListener('click', e => { const b = e.target.closest('button'); if (b) choose(b.dataset.url); });
+$('avBtn').addEventListener('click', () => { choose(me.avatar || defAvatar(me.user)); dlg.showModal(); });
+$('avCancel').addEventListener('click', () => dlg.close());
+$('zoom').addEventListener('input', e => { zoom = +e.target.value; tf(); });
+$('rot').addEventListener('click', () => { rot = (rot + 90) % 360; tf(); });
+$('upBtn').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (f.size > 8 * 1024 * 1024) return toast('Choose a photo under 8 MB');
+  const r = new FileReader(); r.onload = () => choose(r.result); r.readAsDataURL(f);
+});
+$('avSave').addEventListener('click', () => {
+  const img = new Image(); img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    try {  /* bake zoom + rotation into a small 256px image so it saves compactly */
+      const c = document.createElement('canvas'); c.width = c.height = 256;
+      const x = c.getContext('2d'), s = 256 / Math.min(img.width, img.height);
+      x.fillStyle = '#141c2e'; x.fillRect(0, 0, 256, 256);
+      x.translate(128, 128); x.rotate(rot * Math.PI / 180); x.scale(zoom, zoom);
+      x.drawImage(img, -img.width * s / 2, -img.height * s / 2, img.width * s, img.height * s);
+      me.avatar = c.toDataURL('image/jpeg', .88);
+    } catch (e) { me.avatar = pick; }
+    finish();
+  };
+  img.onerror = () => { me.avatar = pick; finish(); };
+  img.src = pick;
+  function finish() {
+    try { persist(); } catch (e) { return toast('Photo is too large to save'); }
+    render(); dlg.close(); toast('Photo updated');
+  }
+});
+
+$('logout').addEventListener('click', () => { localStorage.removeItem('aurex_logged_in_user'); localStorage.removeItem('Aurex_logged_in_user'); ['aurex_active_username', 'aurex_cart', 'cartItems', 'aurexCart', 'cart'].forEach(k => localStorage.removeItem(k)); location.href = HOME_PAGE; });
+
+route(); render();
+</script>
+<script src="chat-support.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="view-mode.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aurex Prime | Gaming Motherboards Showcase</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+:root {
+  --bg-color: #0a0f1d;
+  --card-bg: #121929;
+  --input-bg: #162035;
+  --accent-blue: #00d2ff;
+  --text-main: #ffffff;
+  --text-muted: #8e9bb0;
+  --border-color: #1e2a42;
+  --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --radius: 12px;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  font-family: var(--font-primary);
+  line-height: 1.5;
+  overflow-y: scroll;
+}
+
+a { text-decoration: none; color: inherit; }
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.2rem 4%;
+  background: rgba(10, 15, 29, 0.95);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.logo-container { display: flex; align-items: center; gap: 12px; }
+.logo-icon {
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(135deg, #00d2ff, #0055ff);
+  clip-path: polygon(25% 0%, 100% 0%, 75% 100%, 0% 100%);
+}
+.logo-text h2 { font-size: 1.2rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
+.logo-text small { color: #3b82f6; font-size: 0.65rem; font-weight: 700; letter-spacing: 1px; display: block; margin-top: -2px; text-transform: uppercase; }
+
+.nav-links { display: flex; gap: 2.2rem; list-style: none; }
+.nav-links a { font-size: 0.95rem; font-weight: 500; color: var(--text-muted); transition: var(--transition); }
+.nav-links a:hover, .nav-links a.active { color: var(--text-main); }
+
+.cart-btn {
+  background: var(--input-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.cart-btn:hover { border-color: var(--accent-blue); }
+.cart-badge { background-color: #2563eb; color: #fff; font-weight: 700; font-size: 0.75rem; padding: 2px 7px; border-radius: 12px; }
+
+.showcase-header { text-align: center; padding: 3rem 1rem 2rem 1rem; }
+.showcase-title { font-size: 2rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.5rem; }
+.showcase-subtitle { color: var(--text-muted); font-size: 0.95rem; }
+
+.product-feed-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 2rem;
+  padding-bottom: 5rem;
+}
+
+.product-image-card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: var(--transition);
+}
+
+.product-image-card:hover {
+  transform: translateY(-8px);
+  border-color: var(--accent-blue);
+  box-shadow: 0 12px 30px rgba(0, 210, 255, 0.15);
+}
+
+.card-img-container {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(0, 0, 0, 0.15);
+  position: relative;
+}
+
+.product-image-card img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transition: var(--transition);
+  filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5));
+}
+
+.product-image-card:hover img { transform: scale(1.05); }
+
+.card-content {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  flex-grow: 1;
+  justify-content: space-between;
+}
+
+.card-header-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.card-header-info h3 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.card-header-info .price {
+  color: var(--accent-blue);
+  font-size: 1.1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.card-desc {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.btn-action {
+  background: linear-gradient(135deg, #00d2ff, #0055ff);
+  color: #fff;
+  border: none;
+  padding: 0.65rem 1rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  width: 100%;
+  text-align: center;
+}
+
+.btn-action:hover { opacity: 0.9; }
+
+.modal-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(5px);
+  display: none; justify-content: center; align-items: center; z-index: 2000;
+}
+.modal-content {
+  background: var(--card-bg); border: 1px solid var(--border-color);
+  border-radius: var(--radius); width: 90%; max-width: 500px; padding: 2rem;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+.modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1rem; }
+.close-btn { background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; }
+.cart-items-list { max-height: 250px; overflow-y: auto; margin-bottom: 1.5rem; }
+.cart-item { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+.cart-item-title { font-size: 0.85rem; max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cart-item-price { font-size: 0.85rem; color: var(--accent-blue); font-weight: 600; }
+.cart-total { display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 800; border-top: 1px solid var(--border-color); padding-top: 1rem; margin-bottom: 1.5rem; }
+.checkout-actions { display: flex; gap: 1rem; }
+.btn-checkout { flex: 1; background: linear-gradient(135deg, #00d2ff, #0055ff); color: #fff; border: none; padding: 0.75rem; border-radius: 6px; font-weight: 700; cursor: pointer; }
+.btn-clear { background: var(--input-bg); border: 1px solid var(--border-color); color: var(--text-muted); padding: 0.75rem; border-radius: 6px; font-weight: 600; cursor: pointer; }
+
+footer { background-color: #070a14; border-top: 1px solid var(--border-color); padding: 3rem 0 0 0; text-align: center; }
+.footer-content { max-width: 600px; margin: 0 auto; padding-bottom: 2.5rem; }
+.footer-brand { font-size: 1.2rem; font-weight: 800; letter-spacing: 1.5px; margin-bottom: 1.2rem; text-transform: uppercase; }
+.footer-contact p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.4rem; }
+.footer-bottom { padding: 1.5rem; border-top: 1px solid rgba(255, 255, 255, 0.05); color: var(--text-muted); font-size: 0.8rem; }
+    </style>
+  <script src="header.js"></script>
+<style id="aurex-logo-css">
+.logo-container .site-logo{display:flex;align-items:center;text-decoration:none;line-height:0}
+.logo-container .site-logo img{height:60px;width:auto;max-width:100%;display:block;object-fit:contain}
+@media (max-width:720px){.logo-container .site-logo img{height:46px}}
+</style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo-container"><a href="index.html" class="site-logo"><img src="aurex-logo.png" alt="Aurex Prime - PC Parts &amp; Accessories"></a></div>
+        <nav> 
+            <ul class="nav-links">
+                 <li><a href="index.html">Home</a></li>
+          <li><a href="product.html">Products</a></li>
+          <li><a href="about-us.html">About Us</a></li>
+          <li><a href="checkout.html">Checkout</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="track.html">My Orders</a></li>
+            </ul>
+        </nav>
+        <button class="cart-btn" id="cartModalBtn" aria-label="View Cart">
+            <span>🛒</span>
+            <span id="cartCount" class="cart-badge">0</span>
+        </button>
+    </header>
+
+    <main class="container">
+        <section class="showcase-header">
+            <h1 class="showcase-title">Gaming Motherboards Showcase</h1>
+            <p class="showcase-subtitle">Advanced Power Delivery • PCIe 5.0 Support • Robust Thermal Armor</p>
+        </section>
+
+        <section class="product-feed-grid">
+            <!-- Item 1 -->
+            <div class="product-image-card">
+                <div class="card-img-container">
+                    <img src="MB1.jpg" alt="BIOSTAR TZ590-BTC Motherboard" onerror="this.style.display='none'">
+                </div>
+                <div class="card-content">
+                    <div>
+                        <div class="card-header-info">
+                            <h3>BIOSTAR TZ590-BTC Motherboard</h3>
+                            <p class="price">₱2229.99</p>
+                        </div>
+                        <p class="card-desc">Intel Z590 chipset motherboard from BIOSTAR with a sleek black design.</p>
+                    </div>
+                    <button class="btn-action add-to-cart-btn" data-name="BIOSTAR TZ590-BTC Motherboard" data-price="2229.99">+ Add to Cart</button>
+                </div>
+            </div>
+
+            <!-- Item 2 -->
+            <div class="product-image-card">
+                <div class="card-img-container">
+                    <img src="MB2.jpg" alt="B450M PLUS-W Micro-ATX Motherboard (AM4)" onerror="this.style.display='none'">
+                </div>
+                <div class="card-content">
+                    <div>
+                        <div class="card-header-info">
+                            <h3>B450M PLUS-W Micro-ATX Motherboard (AM4)</h3>
+                            <p class="price">₱3289.99</p>
+                        </div>
+                        <p class="card-desc">White Micro-ATX AM4 motherboard supporting Ryzen 1000–5000 series, dual-channel DDR4 with XMP and 4× SATA 3.0.</p>
+                    </div>
+                    <button class="btn-action add-to-cart-btn" data-name="B450M PLUS-W Micro-ATX Motherboard (AM4)" data-price="3289.99">+ Add to Cart</button>
+                </div>
+            </div>
+
+            <!-- Item 3 -->
+            <div class="product-image-card">
+                <div class="card-img-container">
+                    <img src="MB3.jpg" alt="HUANANZHI X99M-HD3 Motherboard (LGA2011-3)" onerror="this.style.display='none'">
+                </div>
+                <div class="card-content">
+                    <div>
+                        <div class="card-header-info">
+                            <h3>HUANANZHI X99M-HD3 Motherboard (LGA2011-3)</h3>
+                            <p class="price">₱3179.99</p>
+                        </div>
+                        <p class="card-desc">Intel LGA2011-3 motherboard with 4× DDR3 slots (up to 128GB), PCIe 3.0 x16 and a 4-layer PCB.</p>
+                    </div>
+                    <button class="btn-action add-to-cart-btn" data-name="HUANANZHI X99M-HD3 Motherboard (LGA2011-3)" data-price="3179.99">+ Add to Cart</button>
+                </div>
+            </div>
+
+            <!-- Item 4 -->
+            <div class="product-image-card">
+                <div class="card-img-container">
+                    <img src="MB4.jpg" alt="HUANANZHI X99-CH8 Motherboard" onerror="this.style.display='none'">
+                </div>
+                <div class="card-content">
+                    <div>
+                        <div class="card-header-info">
+                            <h3>HUANANZHI X99-CH8 Motherboard</h3>
+                            <p class="price">₱2349.99</p>
+                        </div>
+                        <p class="card-desc">Intel C612 series motherboard with 8× DDR4 slots (up to 256GB), 10× SATA and a 10-layer PCB.</p>
+                    </div>
+                    <button class="btn-action add-to-cart-btn" data-name="HUANANZHI X99-CH8 Motherboard" data-price="2349.99">+ Add to Cart</button>
+                </div>
+            </div>
+
+            <!-- Item 5 -->
+            <div class="product-image-card">
+                <div class="card-img-container">
+                    <img src="MB5.jpg" alt="ASRock X570 Steel Legend Motherboard" onerror="this.style.display='none'">
+                </div>
+                <div class="card-content">
+                    <div>
+                        <div class="card-header-info">
+                            <h3>ASRock X570 Steel Legend Motherboard</h3>
+                            <p class="price">₱2159.99</p>
+                        </div>
+                        <p class="card-desc">ATX AM4 motherboard with the AMD X570 chipset, 4× DDR4 slots and SATA3 storage support.</p>
+                    </div>
+                    <button class="btn-action add-to-cart-btn" data-name="ASRock X570 Steel Legend Motherboard" data-price="2159.99">+ Add to Cart</button>
+                </div>
+            </div>
+
+            <!-- Item 6 -->
+            <div class="product-image-card">
+                <div class="card-img-container">
+                    <img src="MB6.jpg" alt="ASRock H97 Pro4 Motherboard" onerror="this.style.display='none'">
+                </div>
+                <div class="card-content">
+                    <div>
+                        <div class="card-header-info">
+                            <h3>ASRock H97 Pro4 Motherboard</h3>
+                            <p class="price">₱3399.99</p>
+                        </div>
+                        <p class="card-desc">ATX LGA1150 motherboard with the Intel H97 chipset, 4× DDR3 slots and 6× SATA3.</p>
+                    </div>
+                    <button class="btn-action add-to-cart-btn" data-name="ASRock H97 Pro4 Motherboard" data-price="3399.99">+ Add to Cart</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="modal-overlay" id="cartModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Your Shopping Cart</h2>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <div class="cart-items-list" id="cartItemsContainer">
+                <!-- Cart items will render here dynamically -->
+            </div>
+            <div class="cart-total">
+                <span>Total:</span>
+                <span id="cartTotalPrice">$0.00</span>
+            </div>
+            <div class="checkout-actions">
+                <button class="btn-clear" id="clearCartBtn">Clear</button>
+                <button class="btn-checkout" id="processCheckoutBtn">Proceed to Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer id="contact">
+        <div class="footer-content">
+            <div class="footer-brand">AUREX PRIME</div>
+            <div class="footer-contact">
+                <p>Email: aurexprime@gmail.com</p>
+                <p>Phone: +63 912 345 6789</p>
+                <p>Quezon City, Philippines</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Aurex Prime. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Cart Functionality JavaScript -->
+    <script src="website.js"></script>
+<script src="chat-support.js" defer></script>
+</body>
+</html>

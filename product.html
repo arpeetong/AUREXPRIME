@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="view-mode.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aurex Prime | Product Catalog</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+/* ==========================================================================
+   1. THEME & GLOBAL STYLES
+   ========================================================================== */
+:root {
+  --bg-color: #0a0f1d;
+  --card-bg: #121929;
+  --input-bg: #162035;
+  --accent-blue: #00d2ff;
+  --text-main: #ffffff;
+  --text-muted: #8e9bb0;
+  --border-color: #1e2a42;
+  --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --radius: 12px;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  font-family: var(--font-primary);
+  line-height: 1.5;
+  overflow-y: scroll;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+/* ==========================================================================
+   2. NAVBAR
+   ========================================================================== */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.2rem 4%;
+  background: rgba(10, 15, 29, 0.95);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-icon {
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(135deg, #00d2ff, #0055ff);
+  clip-path: polygon(25% 0%, 100% 0%, 75% 100%, 0% 100%);
+}
+
+.logo-text h2 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.logo-text small {
+  color: #3b82f6;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  display: block;
+  margin-top: -2px;
+  text-transform: uppercase;
+}
+
+.nav-links {
+  display: flex;
+  gap: 2.2rem;
+  list-style: none;
+}
+
+.nav-links a {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: var(--transition);
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+  color: var(--text-main);
+}
+
+.cart-btn {
+  background: var(--input-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.cart-btn:hover {
+  border-color: var(--accent-blue);
+}
+
+.cart-badge {
+  background-color: #2563eb;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.75rem;
+  padding: 2px 7px;
+  border-radius: 12px;
+}
+
+/* ==========================================================================
+   3. HERO & FILTER TABS
+   ========================================================================== */
+.showcase-header {
+  text-align: center;
+  padding: 3rem 1rem 1.5rem 1rem;
+}
+
+.showcase-title {
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.showcase-subtitle {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  margin-bottom: 2rem;
+}
+
+.filter-container {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 3rem;
+}
+
+.filter-btn {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  padding: 0.55rem 1.1rem;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+  background: var(--accent-blue);
+  color: #0a0f1d;
+  border-color: var(--accent-blue);
+}
+
+/* ==========================================================================
+   4. PRODUCT GRID (DETAILS ONLY)
+   ========================================================================== */
+.product-feed-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 2rem;
+  padding-bottom: 5rem;
+}
+
+.product-image-card {
+  position: relative;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  display: block;
+  padding: 1.8rem;
+  transition: var(--transition);
+  cursor: pointer;
+}
+
+.product-image-card:hover {
+  transform: translateY(-8px);
+  border-color: var(--accent-blue);
+  box-shadow: 0 12px 30px rgba(0, 210, 255, 0.15);
+}
+
+.category-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(22, 32, 53, 0.9);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  z-index: 2;
+}
+
+.product-image-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: var(--transition);
+  filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5));
+}
+
+.product-image-card:hover img {
+  transform: scale(1.06);
+}
+
+.image-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 1.25rem 1.5rem;
+  background: linear-gradient(to top, rgba(10, 15, 29, 0.98), rgba(10, 15, 29, 0.4), transparent);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  opacity: 0;
+  transition: var(--transition);
+  z-index: 3;
+}
+
+.product-image-card:hover .image-overlay {
+  opacity: 1;
+}
+
+.overlay-info h3 {
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+  line-height: 1.25;
+}
+
+.overlay-info p.price {
+  color: var(--accent-blue);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.btn-details {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-color);
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: var(--transition);
+  white-space: nowrap;
+}
+
+.product-image-card:hover .btn-details {
+  background: var(--accent-blue);
+  color: #000;
+  border-color: var(--accent-blue);
+}
+
+/* ==========================================================================
+   5. CART MODAL
+   ========================================================================== */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(5px);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+}
+
+.modal-content {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  width: 90%;
+  max-width: 500px;
+  padding: 2rem;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.cart-items-list {
+  max-height: 250px;
+  overflow-y: auto;
+  margin-bottom: 1.5rem;
+}
+
+.cart-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.cart-item-title {
+  font-size: 0.85rem;
+  max-width: 250px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cart-item-price {
+  font-size: 0.85rem;
+  color: var(--accent-blue);
+  font-weight: 600;
+}
+
+.cart-total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.2rem;
+  font-weight: 800;
+  border-top: 1px solid var(--border-color);
+  padding-top: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.checkout-actions {
+  display: flex;
+  gap: 1rem;
+}
+
+.btn-checkout {
+  flex: 1;
+  background: linear-gradient(135deg, #00d2ff, #0055ff);
+  color: #fff;
+  border: none;
+  padding: 0.75rem;
+  border-radius: 6px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-checkout:hover {
+  opacity: 0.9;
+}
+
+.btn-clear {
+  background: var(--input-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  padding: 0.75rem;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-clear:hover {
+  color: #fff;
+  border-color: #ef4444;
+}
+
+/* ==========================================================================
+   6. FOOTER
+   ========================================================================== */
+footer {
+  background-color: #070a14;
+  border-top: 1px solid var(--border-color);
+  padding: 3rem 0 0 0;
+  text-align: center;
+}
+
+.footer-content {
+  max-width: 600px;
+  margin: 0 auto;
+  padding-bottom: 2.5rem;
+}
+
+.footer-brand {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin-bottom: 1.2rem;
+  text-transform: uppercase;
+}
+
+.footer-contact p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 0.4rem;
+}
+
+.footer-bottom {
+  padding: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+    </style>
+  <script src="header.js"></script>
+<style id="aurex-logo-css">
+.logo-container .site-logo{display:flex;align-items:center;text-decoration:none;line-height:0}
+.logo-container .site-logo img{height:60px;width:auto;max-width:100%;display:block;object-fit:contain}
+@media (max-width:720px){.logo-container .site-logo img{height:46px}}
+</style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="navbar">
+        <div class="logo-container"><a href="index.html" class="site-logo"><img src="aurex-logo.png" alt="Aurex Prime - PC Parts &amp; Accessories"></a></div>
+        <nav> 
+            <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="product.html">Products</a></li>
+          <li><a href="about-us.html">About Us</a></li>
+          <li><a href="checkout.html">Checkout</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="track.html">My Orders</a></li>
+            </ul>
+        </nav>
+        <button class="cart-btn" id="cartModalBtn" aria-label="View Cart">
+            <span>🛒</span>
+            <span id="cartCount" class="cart-badge">0</span>
+        </button>
+    </header>
+
+    <main class="container">
+        <!-- Showcase Title -->
+        <section class="showcase-header">
+            <h1 class="showcase-title">Aurex Apex Product Catalog</h1>
+            <p class="showcase-subtitle">Click on any product to view details and add it to your cart</p>
+
+        </section>
+
+        <!-- Product Feed Grid (All cards link to detail pages) -->
+        <section class="product-feed-grid" id="productGrid">
+
+            <!-- AMD CPU -->
+            <a href="cpuamd.html" class="product-image-card" data-category="amd">
+                <span class="category-tag">AMD CPU</span>
+                <img src="https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?w=600&auto=format&fit=crop" alt="AMD Ryzen 7 7800X3D">
+                <div class="image-overlay">
+                    <div class="overlay-info">
+                        <h3>AMD Ryzen 7 7800X3D</h3>
+                        
+                    </div>
+                    <span class="btn-details">View Details &rarr;</span>
+                </div>
+            </a>
+
+            <!-- Intel CPU -->
+            <a href="cpuintel.html" class="product-image-card" data-category="intel">
+                <span class="category-tag">Intel CPU</span>
+                <img src="https://images.unsplash.com/photo-1555680202-c86f0e12f086?w=600&auto=format&fit=crop" alt="Intel Core i9-14900K">
+                <div class="image-overlay">
+                    <div class="overlay-info">
+                        <h3>Intel Core i9-14900K</h3>
+                       
+                    </div>
+                    <span class="btn-details">View Details &rarr;</span>
+                </div>
+            </a>
+
+            <!-- GPU -->
+            <a href="gpu.html" class="product-image-card" data-category="gpu">
+                <span class="category-tag">GPU</span>
+                <img src="https://i.pinimg.com/1200x/b6/17/30/b61730ed09e45d7919358bb3890aa3fa.jpg" alt="RTX 4080 Super">
+                <div class="image-overlay">
+                    <div class="overlay-info">
+                        <h3>GeForce RTX 4080 Super</h3>
+                        
+                    </div>
+                    <span class="btn-details">View Details &rarr;</span>
+                </div>
+            </a>
+
+            <!-- Cooler -->
+            <a href="cpu-cooler.html" class="product-image-card" data-category="cooler">
+                <span class="category-tag">CPU Cooler</span>
+                <img src="https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=600&auto=format&fit=crop" alt="360mm ARGB Liquid Cooler">
+                <div class="image-overlay">
+                    <div class="overlay-info">
+                        <h3>Titan 360mm ARGB Cooler</h3>
+                       
+                    </div>
+                    <span class="btn-details">View Details &rarr;</span>
+                </div>
+            </a>
+
+            <!-- PC Case -->
+            <a href="cases.html" class="product-image-card" data-category="case">
+                <span class="category-tag">PC Case</span>
+                <img src="https://i.pinimg.com/736x/47/3a/fc/473afc2cba22da8c5fddf656b965e622.jpg" alt="Panoramic ATX Case">
+                <div class="image-overlay">
+                    <div class="overlay-info">
+                        <h3>Aurex Vision Panoramic Case</h3>
+                        
+                    </div>
+                    <span class="btn-details">View Details &rarr;</span>
+                </div>
+            </a>
+
+            <!-- Power Supply -->
+            <a href="power-supply.html" class="product-image-card" data-category="psu">
+                <span class="category-tag">Power Supply</span>
+                <img src="https://i.pinimg.com/1200x/f4/24/81/f42481e9a147757d07720292332ebc39.jpg">
+                 <div class="image-overlay">
+                    <div class="overlay-info">
+                        <h3>850W 80+ Platinum ATX 3.0</h3>
+                        
+                    </div>
+                    <span class="btn-details">View Details &rarr;</span>
+                </div>
+            </a>
+
+            <!-- Storage -->
+            <a href="ssd.html" class="product-image-card" data-category="ssd">
+                <span class="category-tag">Storage</span>
+                <img src="https://i.pinimg.com/1200x/22/0f/19/220f19ce97ecc5e827b133495e12a2b2.jpg" alt="2TB NVMe M.2 SSD Drive">
+                <div class="image-overlay">
+                    <div class="overlay-info">
+                        <h3>2TB NVMe PCIe 4.0 M.2 SSD</h3>
+                      
+                    </div>
+                    <span class="btn-details">View Details &rarr;</span>
+                </div>
+            </a>
+
+            <!-- Motherboard -->
+            <a href="motherboard.html" class="product-image-card" data-category="motherboard">
+                <span class="category-tag">Motherboard</span>
+                <img src="https://i.pinimg.com/1200x/bb/34/2f/bb342f9bdf28afcacc535526de2d0b79.jpg" alt="ATX Gaming Motherboard">
+                <div class="image-overlay">
+                    <div class="overlay-info">
+                        <h3>Z790 Apex WiFi DDR5 Board</h3>
+                        
+                    </div>
+                    <span class="btn-details">View Details &rarr;</span>
+                </div>
+            </a>
+
+            <!-- Monitor -->
+            <a href="monitor.html" class="product-image-card" data-category="peripherals">
+                <span class="category-tag">Monitor</span>
+                <img src="https://i.pinimg.com/736x/80/88/98/808898aee91712e78235a9f447399333.jpg" alt="Gaming Monitor 4K HD">
+                <div class="image-overlay">
+                    <div class="overlay-info">
+                        <h3>27" 4K UHD 144Hz Monitor</h3>
+                       
+                    </div>
+                    <span class="btn-details">View Details &rarr;</span>
+                </div>
+            </a>
+
+            <!-- Mouse -->
+            <a href="mouse.html" class="product-image-card" data-category="peripherals">
+                <span class="category-tag">Mouse</span>
+                <img src="https://i.pinimg.com/736x/a4/93/f0/a493f0514579f9c00407600452c6c238.jpg" alt="Gaming Mouse">
+                <div class="image-overlay">
+                    <div class="overlay-info">
+                        <h3>Precision Wireless RGB Mouse</h3>
+                    
+                    </div>
+                    <span class="btn-details">View Details &rarr;</span>
+                </div>
+            </a>
+
+            <!-- Keyboard -->
+            <a href="keyboard.html" class="product-image-card" data-category="peripherals">
+                <span class="category-tag">Keyboard</span>
+                <img src="https://i.pinimg.com/736x/e6/4e/cf/e64ecf9ccefaf14abcc8224d12390b0c.jpg" alt="Mechanical Keyboard">
+                <div class="image-overlay">
+                    <div class="overlay-info">
+                        <h3>Mechanical RGB Keyboard</h3>
+                        
+                    </div>
+                    <span class="btn-details">View Details &rarr;</span>
+                </div>
+            </a>
+
+            <!-- Headset -->
+            <a href="headset.html" class="product-image-card" data-category="peripherals">
+                <span class="category-tag">Headset</span>
+                <img src="https://i.pinimg.com/736x/f5/cc/b6/f5ccb6ac312979bbcbcab140e9ef73e6.jpg" alt="Gaming Headset">
+                <div class="image-overlay">
+                    <div class="overlay-info">
+                        <h3>7.1 Surround RGB Headset</h3>
+                    
+                    </div>
+                    <span class="btn-details">View Details &rarr;</span>
+                </div>
+            </a>
+
+            <!-- Mousepad -->
+            <a href="mousepad.html" class="product-image-card" data-category="peripherals">
+                <span class="category-tag">Mousepad</span>
+                <img src="https://i.pinimg.com/1200x/be/ee/c8/beeec821f2094eeb7cd9af2d0475d1d9.jpg" alt="Extended RGB Mouse Pad">
+                <div class="image-overlay">
+                    <div class="overlay-info">
+                        <h3>Extended RGB Mousepad</h3>
+                     
+                    </div>
+                    <span class="btn-details">View Details &rarr;</span>
+                </div>
+            </a>
+
+                        <a href="speaker.html" class="product-image-card" data-category="peripherals">
+                <span class="category-tag">Speaker/span></span>
+                <img src="https://i.pinimg.com/736x/7c/d1/2c/7cd12cebdc8697c009c3744efe3f9dbd.jpg" alt="SPEAKER">
+                     <div class="image-overlay">
+                    <div class="overlay-info">
+                        <h3>Extended RGB Mousepad</h3>
+                       
+                    </div>
+                    <span class="btn-details">View Details &rarr;</span>
+                </div>
+            </a>
+
+                        <a href="webcam.html" class="product-image-card" data-category="peripherals">
+                <span class="category-tag">Webcam</span>
+                <img src="https://i.pinimg.com/736x/ad/5f/cf/ad5fcf306a31e435f4e1542e8c1e2468.jpg" alt="WEBCAM">
+                <div class="image-overlay">
+                    <div class="overlay-info">
+                        <h3>Web Camera</h3>
+                      
+                    </div>
+                    <span class="btn-details">View Details &rarr;</span>
+                </div>
+            </a>
+
+                        <a href="gaming-chair.html" class="product-image-card" data-category="peripherals">
+                <span class="category-tag">Chair</span>
+                <img src="https://i.pinimg.com/736x/0f/3a/21/0f3a216b2567b4d5bff428a92ca01f89.jpg" alt="GAMING CHAIR">
+                <div class="image-overlay">
+                    <div class="overlay-info">
+                        <h3>Ergonomic Gaming Chair</h3>
+                       
+                    </div>
+                    <span class="btn-details">View Details &rarr;</span>
+                </div>
+            </a>
+
+
+        </section>
+    </main>
+
+    <!-- Cart Modal -->
+    <div class="modal-overlay" id="cartModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Your Shopping Cart</h2>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <div class="cart-items-list" id="cartItemsContainer"></div>
+            <div class="cart-total">
+                <span>Total:</span>
+                <span id="cartTotalPrice">$0.00</span>
+            </div>
+            <div class="checkout-actions">
+                <button class="btn-clear" id="clearCartBtn">Clear</button>
+                <button class="btn-checkout" id="processCheckoutBtn">Proceed to Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">AUREX PRIME</div>
+            <div class="footer-contact">
+                <p>Email: aurexprime@gmail.com</p>
+                <p>Phone: +63 912 345 6789</p>
+                <p>Quezon City, Philippines</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Aurex Prime. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Cart Sync Script -->
+<script src="checkout.js"></script>
+
+<script src="chat-support.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="view-mode.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aurex Prime | My Orders & Tracking System</title>
+  
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --bg-hover: #334155;
+      --accent: #00d2ff;
+      --accent-hover: #00b4d8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --radius: 12px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    [data-theme="light"] {
+      --bg-dark: #f8fafc;
+      --bg-card: #ffffff;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #cbd5e1;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg-dark); color: var(--text-main); line-height: 1.6; transition: background-color 0.3s, color 0.3s; }
+    a { color: inherit; text-decoration: none; }
+
+    header { background-color: var(--bg-card); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 1000; }
+    .header-container { max-width: 1200px; margin: 0 auto; padding: 0.5rem 1.5rem 1rem; display: flex; align-items: center; justify-content: space-between; }
+    .logo-container { display: flex; flex-direction: column; align-items: flex-start; }
+    .logo-text h2 { font-size: 1.25rem; letter-spacing: 1px; color: var(--text-main); line-height: 1; }
+    .logo-text span { font-size: 0.75rem; color: var(--accent); text-transform: uppercase; font-weight: 600; }
+
+    nav ul { display: flex; list-style: none; gap: 1.5rem; align-items: center; }
+    nav a { font-weight: 500; font-size: 0.95rem; color: var(--text-muted); transition: color 0.2s; }
+    nav a:hover, nav a.active { color: var(--accent); }
+
+    .cart-btn { background-color: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.5rem 1rem; border-radius: var(--radius); cursor: pointer; display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+    #cartCount { background-color: var(--accent); color: #0f172a; font-size: 0.8rem; padding: 0.1rem 0.5rem; border-radius: 999px; font-weight: 700; }
+
+    .tracking-wrapper { max-width: 1000px; margin: 2rem auto; padding: 0 1.5rem 4rem; }
+    .page-title { font-size: 1.75rem; font-weight: 700; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    .account-badge { font-size: 0.85rem; background: rgba(0, 210, 255, 0.15); color: var(--accent); padding: 0.3rem 0.8rem; border-radius: 20px; border: 1px solid var(--accent); }
+
+    .order-tabs { display: flex; background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius); overflow-x: auto; margin-bottom: 1.5rem; box-shadow: var(--shadow); }
+    .tab-btn { flex: 1; background: none; border: none; color: var(--text-muted); padding: 1rem 0.75rem; font-size: 0.95rem; font-weight: 600; cursor: pointer; text-align: center; border-bottom: 3px solid transparent; white-space: nowrap; }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background-color: rgba(0, 210, 255, 0.05); }
+
+    .order-search-box { margin-bottom: 1.5rem; }
+    .order-search-box input { width: 100%; background-color: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem 1.2rem; border-radius: var(--radius); font-size: 0.95rem; outline: none; }
+    .order-search-box input:focus { border-color: var(--accent); }
+
+    .orders-container { display: flex; flex-direction: column; gap: 1.25rem; }
+    .order-card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 1.25rem; box-shadow: var(--shadow); }
+    
+    .order-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.85rem; border-bottom: 1px solid var(--border-color); font-size: 0.85rem; color: var(--text-muted); }
+    .order-id { font-weight: 600; color: var(--text-main); }
+    
+    .order-status-badge { padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+    .badge-toship { background-color: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge-toreceive { background-color: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .badge-delivered { background-color: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); }
+
+    .badge-cancel { background-color: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .btn-action:disabled { opacity: .6; cursor: not-allowed; }
+    .cancel-note-box { margin-top: .85rem; padding: .7rem .9rem; border-radius: 8px; font-size: .82rem; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.25); color: var(--text-main); }
+    .window-note { margin-top: .75rem; padding: .5rem .8rem; border-radius: 8px; font-size: .8rem; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); color: var(--text-main); }
+    .cancel-note-box small { display: block; color: var(--text-muted); margin-top: .2rem; }
+
+    /* Cancellation request dialog */
+    .cancel-summary { background: var(--bg-hover); border: 1px solid var(--border-color); border-radius: 10px; padding: .75rem .9rem; font-size: .85rem; margin-bottom: 1rem; }
+    .cancel-summary .row { display: flex; justify-content: space-between; gap: 1rem; padding: .15rem 0; }
+    .cancel-summary .muted { color: var(--text-muted); }
+    .cancel-info { font-size: .82rem; color: var(--text-muted); margin-bottom: 1rem; }
+    .reason-fieldset { border: none; margin: 0 0 1rem; padding: 0; min-width: 0; }
+    .reason-fieldset legend { font-size: .9rem; font-weight: 700; margin-bottom: .5rem; padding: 0; }
+    .reason-option { display: flex; align-items: center; gap: .65rem; padding: .6rem .8rem; border: 1px solid var(--border-color); border-radius: 10px; margin-bottom: .45rem; cursor: pointer; font-size: .88rem; transition: border-color .15s, background-color .15s; }
+    .reason-option:hover { border-color: var(--accent); }
+    .reason-option input { accent-color: var(--accent); width: 16px; height: 16px; flex: none; }
+    .reason-option.selected { border-color: var(--accent); background: rgba(0, 210, 255, 0.07); }
+    .cancel-field-label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: .35rem; }
+    #cancelDetails { width: 100%; min-height: 80px; resize: vertical; background: var(--bg-dark); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 10px; padding: .6rem .8rem; font: inherit; font-size: .88rem; outline: none; }
+    #cancelDetails:focus { border-color: var(--accent); }
+    .cancel-confirm { display: flex; align-items: flex-start; gap: .6rem; margin: 1rem 0 .5rem; font-size: .85rem; cursor: pointer; }
+    .cancel-confirm input { margin-top: .2rem; accent-color: var(--accent); }
+    .cancel-error { color: var(--danger); font-size: .83rem; min-height: 1.2rem; margin-bottom: .5rem; }
+    .cancel-actions { display: flex; justify-content: flex-end; gap: .75rem; flex-wrap: wrap; }
+    .btn-danger-solid { background: var(--danger); color: #fff; border: none; }
+    .btn-danger-solid:hover:not(:disabled) { filter: brightness(1.1); }
+    .aurex-toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--bg-card); color: var(--text-main); border: 1px solid var(--accent); padding: .75rem 1.25rem; border-radius: 10px; box-shadow: var(--shadow); font-size: .9rem; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 10000; max-width: 90vw; }
+    .aurex-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .order-body-item { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--border-color); }
+    .order-item-title { font-size: 0.95rem; font-weight: 600; color: var(--text-main); }
+    .order-item-variant { font-size: 0.82rem; color: var(--text-muted); }
+    .order-item-price { font-size: 0.95rem; font-weight: 700; color: var(--accent); }
+
+    .order-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; flex-wrap: wrap; gap: 1rem; }
+    .order-total-info { font-size: 0.9rem; color: var(--text-muted); }
+    .order-total-info span { font-size: 1.15rem; font-weight: 700; color: var(--text-main); }
+
+    .order-actions { display: flex; gap: 0.75rem; }
+    .btn-action { background-color: var(--bg-hover); color: var(--text-main); border: 1px solid var(--border-color); padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .btn-primary-action { background: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%); color: #0f172a; border: none; }
+    .btn-danger-action { background-color: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
+
+    .empty-orders { text-align: center; padding: 4rem 1rem; color: var(--text-muted); }
+
+    .tracking-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.75); backdrop-filter: blur(5px); z-index: 9999; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: all 0.25s ease; }
+    .tracking-modal-overlay.open { opacity: 1; visibility: visible; }
+    .tracking-modal { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; width: 100%; max-width: 550px; max-height: 90vh; overflow-y: auto; padding: 1.5rem; position: relative; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem; }
+    .close-modal-btn { background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; }
+
+    .tracking-timeline { display: flex; flex-direction: column; gap: 1.25rem; margin-top: 1rem; position: relative; padding-left: 1.5rem; }
+    .tracking-timeline::before { content: ''; position: absolute; left: 6px; top: 6px; bottom: 6px; width: 2px; background-color: var(--border-color); }
+    .timeline-item { position: relative; }
+    .timeline-item::before { content: ''; position: absolute; left: -21px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background-color: var(--border-color); }
+    .timeline-item.completed::before { background-color: var(--accent); box-shadow: 0 0 10px var(--accent); }
+    .timeline-title { font-size: 0.9rem; font-weight: 600; color: var(--text-main); }
+    .timeline-desc { font-size: 0.8rem; color: var(--text-muted); }
+    .timeline-time { font-size: 0.75rem; color: var(--accent); }
+
+    footer { background-color: var(--bg-card); border-top: 1px solid var(--border-color); padding: 3rem 1.5rem; text-align: center; color: var(--text-muted); font-size: 0.9rem; margin-top: 4rem; }
+    /* ---------- After-sales: rating, refund / warranty ---------- */
+    .order-actions { flex-wrap: wrap; justify-content: flex-end; }
+    .rating-box { margin-top: .85rem; padding: .7rem .9rem; border-radius: 8px; font-size: .85rem; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.25); }
+    .rating-box .stars { color: #f59e0b; letter-spacing: 2px; font-size: 1.05rem; margin-right: .35rem; }
+    .rating-box small { display: block; color: var(--text-muted); margin-top: .25rem; font-size: .8rem; }
+    .star-picker { display: flex; gap: .35rem; margin: .25rem 0 1rem; }
+    .star-btn { background: none; border: none; font-size: 2.2rem; line-height: 1; cursor: pointer; color: var(--border-color); padding: 0 .1rem; transition: transform .1s, color .1s; }
+    .star-btn:hover { transform: scale(1.12); }
+    .star-btn.on { color: #f59e0b; }
+    .claim-card { margin-top: .85rem; padding: .8rem .95rem; border-radius: 8px; font-size: .85rem; background: var(--bg-hover); border: 1px solid var(--border-color); }
+    .claim-card .claim-top { display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; }
+    .claim-card .claim-meta { color: var(--text-muted); font-size: .78rem; margin-top: .15rem; }
+    .claim-card .claim-desc { margin-top: .4rem; }
+    .claim-card .claim-reply { margin-top: .5rem; padding: .5rem .7rem; border-radius: 6px; font-size: .8rem; background: var(--bg-dark); border-left: 3px solid var(--accent); }
+    .claim-badge { padding: .2rem .65rem; border-radius: 999px; font-size: .7rem; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
+    .claim-badge.pending { background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .claim-badge.approved { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .claim-badge.declined, .claim-badge.void { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .claim-thumbs, .photo-previews { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .5rem; }
+    .claim-thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border-color); cursor: zoom-in; }
+    .photo-preview { position: relative; }
+    .photo-preview img { width: 84px; height: 84px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-color); display: block; }
+    .photo-preview button { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; border: none; background: var(--danger); color: #fff; font-size: .8rem; line-height: 1; cursor: pointer; }
+    .photo-add { display: inline-block; margin-top: .25rem; }
+    .claim-hint { font-size: .78rem; color: var(--text-muted); margin: .3rem 0 0; }
+    .reason-option.disabled { opacity: .5; cursor: not-allowed; }
+    .reason-option .opt-note { display: block; font-size: .75rem; color: var(--text-muted); }
+    #claimDetails, #ratingReview { width: 100%; min-height: 80px; resize: vertical; background: var(--bg-dark); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 10px; padding: .6rem .8rem; font: inherit; font-size: .88rem; outline: none; }
+    #claimDetails:focus, #ratingReview:focus { border-color: var(--accent); }
+    .photo-lightbox { position: fixed; inset: 0; background: rgba(0, 0, 0, .88); z-index: 10001; display: none; align-items: center; justify-content: center; padding: 1rem; cursor: zoom-out; }
+    .photo-lightbox.open { display: flex; }
+    .photo-lightbox img { max-width: 100%; max-height: 100%; border-radius: 8px; }
+  </style>
+  <script src="header.js"></script>
+  <script src="order-rules.js"></script>
+<style id="aurex-logo-css">
+.logo-container .site-logo{display:flex;align-items:center;text-decoration:none;line-height:0}
+.logo-container .site-logo img{height:60px;width:auto;max-width:100%;display:block;object-fit:contain}
+@media (max-width:720px){.logo-container .site-logo img{height:46px}}
+</style>
+</head>
+<body>
+
+  <header>
+    <div class="header-container">
+      <div class="logo-container"><a href="index.html" class="site-logo"><img src="aurex-logo.png" alt="Aurex Prime - PC Parts &amp; Accessories"></a></div>
+
+      <nav> 
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="product.html">Products</a></li>
+          <li><a href="checkout.html">Checkout</a></li>
+          <li><a href="track.html" class="active">My Orders</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="tracking-wrapper">
+    <h1 class="page-title">
+      <span>📦 My Purchases &amp; Orders</span>
+      <span class="account-badge" id="accountBadgeDisplay">Account: Guest</span>
+    </h1>
+
+    <div class="order-tabs">
+      <button class="tab-btn active" data-tab="toship">To Ship</button>
+      <button class="tab-btn" data-tab="toreceive">Out for Delivery</button>
+      <button class="tab-btn" data-tab="delivered">Delivered History</button>
+      <button class="tab-btn" data-tab="cancelled">Cancelled</button>
+    </div>
+
+    <div class="order-search-box">
+      <input type="text" id="orderSearchInput" placeholder="Search by Order ID or Product Name...">
+    </div>
+
+    <div class="orders-container" id="ordersContainer"></div>
+  </main>
+
+  <!-- Tracking Timeline Modal -->
+  <div class="tracking-modal-overlay" id="trackingModalOverlay">
+    <div class="tracking-modal">
+      <div class="modal-header">
+        <h3 id="modalOrderTitle">Order Logistics Tracking</h3>
+        <button class="close-modal-btn" id="closeModalBtnModal">&times;</button>
+      </div>
+      <div id="modalCourierInfo" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;"></div>
+      <div class="tracking-timeline" id="modalTimeline"></div>
+    </div>
+  </div>
+
+  <!-- Request Cancellation Modal -->
+  <div class="tracking-modal-overlay" id="cancelModalOverlay">
+    <div class="tracking-modal" role="dialog" aria-modal="true" aria-labelledby="cancelModalTitle">
+      <div class="modal-header">
+        <h3 id="cancelModalTitle">Request Order Cancellation</h3>
+        <button class="close-modal-btn" id="cancelModalClose" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="cancel-summary" id="cancelOrderSummary"></div>
+      <p class="cancel-info">This sends a cancellation <strong>request</strong> to Aurex Prime. The seller will review it, and your order stays active until it is approved. You can only ask within <strong>30 minutes after you place your order</strong>. After that your order is confirmed automatically and processed, and it can no longer be cancelled.</p>
+
+      <fieldset class="reason-fieldset">
+        <legend>Why do you want to cancel? <span style="color: var(--danger)">*</span></legend>
+        <div id="cancelReasonList"></div>
+      </fieldset>
+
+      <label class="cancel-field-label" for="cancelDetails">Additional details <span id="cancelDetailsHint" style="color: var(--text-muted); font-weight: 400;">(optional)</span></label>
+      <textarea id="cancelDetails" maxlength="300" placeholder="Tell us a bit more so the seller can review faster..."></textarea>
+
+      <label class="cancel-confirm">
+        <input type="checkbox" id="cancelConfirmCheck">
+        <span>I have reviewed the order above and want to request its cancellation.</span>
+      </label>
+      <div class="cancel-error" id="cancelError" role="alert"></div>
+
+      <div class="cancel-actions">
+        <button type="button" class="btn-action" id="cancelKeepBtn">Keep Order</button>
+        <button type="button" class="btn-action btn-danger-solid" id="cancelSubmitBtn">Submit Request</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rate Order Modal -->
+  <div class="tracking-modal-overlay" id="ratingModalOverlay">
+    <div class="tracking-modal" role="dialog" aria-modal="true" aria-labelledby="ratingModalTitle">
+      <div class="modal-header">
+        <h3 id="ratingModalTitle">Rate Your Order</h3>
+        <button class="close-modal-btn" id="ratingModalClose" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="cancel-summary" id="ratingOrderSummary"></div>
+      <span class="cancel-field-label">Your rating <span style="color: var(--danger)">*</span></span>
+      <div class="star-picker" id="starPicker" role="radiogroup" aria-label="Rating from 1 to 5 stars"></div>
+      <label class="cancel-field-label" for="ratingReview">Short review <span style="color: var(--text-muted); font-weight: 400;">(optional)</span></label>
+      <textarea id="ratingReview" maxlength="300" placeholder="How was the product and the delivery?"></textarea>
+      <div class="cancel-error" id="ratingError" role="alert"></div>
+      <div class="cancel-actions">
+        <button type="button" class="btn-action" id="ratingCancelBtn">Cancel</button>
+        <button type="button" class="btn-action btn-primary-action" id="ratingSubmitBtn">Submit Rating</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Refund / Return / Warranty Modal -->
+  <div class="tracking-modal-overlay" id="claimModalOverlay">
+    <div class="tracking-modal" role="dialog" aria-modal="true" aria-labelledby="claimModalTitle">
+      <div class="modal-header">
+        <h3 id="claimModalTitle">Refund, Return or Warranty Request</h3>
+        <button class="close-modal-btn" id="claimModalClose" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="cancel-summary" id="claimOrderSummary"></div>
+      <p class="cancel-info">Refund / return requests can be sent within <strong>7 days after delivery</strong>. Warranty requests can be sent within <strong>1 year after delivery</strong>. The seller reviews your photos and decides; claims for physical damage, liquid damage or items opened or modified by the customer may be marked void.</p>
+
+      <fieldset class="reason-fieldset">
+        <legend>Which item? <span style="color: var(--danger)">*</span></legend>
+        <div id="claimItemList"></div>
+      </fieldset>
+
+      <fieldset class="reason-fieldset">
+        <legend>What do you need? <span style="color: var(--danger)">*</span></legend>
+        <div id="claimTypeList"></div>
+      </fieldset>
+
+      <fieldset class="reason-fieldset">
+        <legend>Reason <span style="color: var(--danger)">*</span></legend>
+        <div id="claimReasonList"></div>
+      </fieldset>
+
+      <label class="cancel-field-label" for="claimDetails">Describe the problem <span style="color: var(--danger)">*</span></label>
+      <textarea id="claimDetails" maxlength="500" placeholder="What is wrong? When did it start? What did you try?"></textarea>
+
+      <span class="cancel-field-label" style="margin-top: 1rem;">Photos (1 to 3) <span style="color: var(--danger)">*</span></span>
+      <label class="btn-action photo-add" for="claimPhotoInput" id="claimPhotoLabel">&#128247; Add photo</label>
+      <input type="file" id="claimPhotoInput" accept="image/*" multiple hidden>
+      <p class="claim-hint">Show the item, the problem and the box or label. Photos are shrunk before they are saved.</p>
+      <div class="photo-previews" id="claimPhotoPreviews"></div>
+
+      <div class="cancel-error" id="claimError" role="alert" style="margin-top: .75rem;"></div>
+      <div class="cancel-actions">
+        <button type="button" class="btn-action" id="claimCancelBtn">Cancel</button>
+        <button type="button" class="btn-action btn-primary-action" id="claimSubmitBtn">Submit Request</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="photo-lightbox" id="photoLightbox" role="dialog" aria-label="Photo preview"><img alt="Claim photo"></div>
+
+  <div class="aurex-toast" id="aurexToast" role="status" aria-live="polite"></div>
+
+  <footer>
+    <h3>AUREX PRIME</h3>
+    <p>Email: aurexprime@gmail.com | Phone: +63 912 345 6789</p>
+    <p>NCR Delivery Specialist (Same-Day / 1-2 Days)</p>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const currentUser = (localStorage.getItem('aurex_logged_in_user') || '').toLowerCase().trim();
+      
+      if (!currentUser || currentUser === 'guest') {
+          window.location.replace('index.html?signin=1&next=track.html');
+          return;
+      }
+
+      let currentUserNameDisplay = currentUser;
+      try {
+        const rec = (JSON.parse(localStorage.getItem('aurex_users')) || []).find(u => u.user.toLowerCase() === currentUser);
+        if (rec) currentUserNameDisplay = rec.user;
+      } catch (e) {}
+      const accountBadgeDisplay = document.getElementById('accountBadgeDisplay');
+      if (accountBadgeDisplay) {
+        accountBadgeDisplay.textContent = `Account: ${currentUserNameDisplay}`;
+      }
+
+      const ordersStorageKey = `userOrders_${currentUser}`;
+      let ordersData = JSON.parse(localStorage.getItem(ordersStorageKey)) || [];
+      
+      const ordersContainer = document.getElementById('ordersContainer');
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const orderSearchInput = document.getElementById('orderSearchInput');
+      
+      const modalOverlay = document.getElementById('trackingModalOverlay');
+      const closeModalBtnModal = document.getElementById('closeModalBtnModal');
+      const modalOrderTitle = document.getElementById('modalOrderTitle');
+      const modalCourierInfo = document.getElementById('modalCourierInfo');
+      const modalTimeline = document.getElementById('modalTimeline');
+
+      let currentTab = 'toship';
+      let searchQuery = '';
+
+      window.renderOrders = function() {
+        ordersData = JSON.parse(localStorage.getItem(ordersStorageKey)) || [];
+        
+        let filtered = ordersData.filter(ord => {
+          const matchesTab = (String(ord.status || '').toLowerCase() === currentTab);
+          const hasItemMatch = ord.items && ord.items.some(i => (i.productName || i.title).toLowerCase().includes(searchQuery.toLowerCase()));
+          const matchesSearch = ord.id.toLowerCase().includes(searchQuery.toLowerCase()) || hasItemMatch;
+          return matchesTab && matchesSearch;
+        });
+
+        if (filtered.length === 0) {
+          ordersContainer.innerHTML = `
+            <div class="empty-orders">
+              <h3>No items found in this category</h3>
+              <p>There are currently no orders here for this account.</p>
+            </div>
+          `;
+          return;
+        }
+
+        ordersContainer.innerHTML = '';
+        filtered.forEach(ord => {
+          let itemsSubtotal = 0;
+          let itemsHtml = '';
+
+          if (ord.items && Array.isArray(ord.items)) {
+            ord.items.forEach(item => {
+              const itemTotal = (item.price || 0) * (item.qty || 1);
+              itemsSubtotal += itemTotal;
+              itemsHtml += `
+                <div class="order-body-item">
+                  <div>
+                    <div class="order-item-title">${item.productName || item.title}</div>
+                    <div class="order-item-variant">Variant: ${item.variant || 'Standard'} &nbsp;|&nbsp; Qty: ${item.qty || 1}</div>
+                  </div>
+                  <div class="order-item-price">₱${itemTotal.toLocaleString('en-US', {minimumFractionDigits: 2})}</div>
+                </div>
+              `;
+            });
+          }
+
+          const vat = itemsSubtotal * 0.12;
+          const totalAmount = itemsSubtotal + vat + (ord.shippingFee || 150.00);
+          const card = document.createElement('div');
+          card.className = 'order-card';
+          
+          let actionButtons = '';
+          let noteHtml = '';
+          const statusKey = String(ord.status || '').toLowerCase();
+          let windowHtml = '';
+          const AO = window.AurexOrders;
+          if (statusKey === 'toship' && ord.cancellationRequest) {
+            actionButtons = `<button class="btn-action" disabled>Cancellation Requested</button>`;
+          } else if (statusKey === 'toship' && ord.cancellationDeclined) {
+            actionButtons = `<button class="btn-action" disabled>Cancellation Declined</button>`;
+          } else if (statusKey === 'toship') {
+            if (!AO || AO.canRequestCancel(ord)) {
+              actionButtons = `<button class="btn-action btn-danger-action" onclick="openCancelModal('${ord.id}')">Request Cancellation</button>`;
+              const left = AO ? AO.cancelMsLeft(ord) : null;
+              if (left !== null) windowHtml = `<div class="window-note">&#9201; You can still request a cancellation for <strong>${AO.leftText(left)}</strong>. After that, your order is confirmed automatically and processed, and can no longer be cancelled.</div>`;
+            } else {
+              actionButtons = `<button class="btn-action" disabled title="The 30-minute cancellation window has closed">Cancellation Closed</button>`;
+            }
+          } else if (ord.status === 'toreceive' || ord.status === 'delivered') {
+            actionButtons = `<button class="btn-action" onclick="openTrackingModal('${ord.id}')">Track Courier</button>`;
+            if (ord.status === 'delivered') actionButtons += deliveredButtons(ord);
+            else actionButtons = actionButtons.replace('class="btn-action"', 'class="btn-action btn-primary-action"');
+          }
+
+          if (ord.cancellationReason && (ord.cancellationRequest || statusKey === 'cancelled')) {
+            noteHtml = `<div class="cancel-note-box"><strong>${ord.cancellationRequest ? 'Cancellation requested' : 'Order cancelled'}</strong> &ndash; ${esc(ord.cancellationReason)}${ord.cancellationDetails ? `<small>${esc(ord.cancellationDetails)}</small>` : ''}${ord.cancellationRequest ? '<small>Waiting for the seller to review your request.</small>' : ''}</div>`;
+          }
+          if (ord.cancellationDeclined && statusKey !== 'cancelled') {
+            noteHtml = `<div class="cancel-note-box"><strong>Cancellation request declined</strong>${ord.cancellationDeclineReason ? ' &ndash; ' + esc(ord.cancellationDeclineReason) : ''}${ord.cancellationDeclineNote ? `<small>${esc(ord.cancellationDeclineNote)}</small>` : ''}</div>`;
+          }
+
+          card.innerHTML = `
+            <div class="order-header">
+              <span class="order-id">Order ID: ${ord.id} (${ord.date})</span>
+              <span class="order-status-badge ${(ord.cancellationRequest || statusKey === 'cancelled') ? 'badge-cancel' : (ord.badgeClass || 'badge-toship')}">${ord.statusText || 'Pending'}</span>
+            </div>
+            <div class="order-items-wrapper">
+              ${itemsHtml}
+            </div>
+            ${noteHtml}${windowHtml}${afterSalesHtml(ord)}
+            <div class="order-footer">
+              <div class="order-total-info">
+                ETA: <strong>${ord.eta || 'Pending Confirmation'}</strong> &nbsp;|&nbsp; Total: <span>₱${totalAmount.toLocaleString('en-US', {minimumFractionDigits: 2})}</span>
+              </div>
+              <div class="order-actions">
+                ${actionButtons}
+              </div>
+            </div>
+          `;
+          ordersContainer.appendChild(card);
+        });
+      };
+
+      /* ---------- Request cancellation (customer) ---------- */
+      const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+      const CANCEL_REASONS = [
+        'Ordered by mistake',
+        'Want to change items, quantity or variant',
+        'Need to change delivery address or contact details',
+        'Found a better price elsewhere',
+        'Want to change payment method',
+        'Delivery is taking too long',
+        'No longer need the item',
+        'Other (please explain below)'
+      ];
+      const OTHER_REASON = CANCEL_REASONS[CANCEL_REASONS.length - 1];
+
+      const cancelOverlay = document.getElementById('cancelModalOverlay');
+      const cancelSummary = document.getElementById('cancelOrderSummary');
+      const cancelReasonList = document.getElementById('cancelReasonList');
+      const cancelDetails = document.getElementById('cancelDetails');
+      const cancelDetailsHint = document.getElementById('cancelDetailsHint');
+      const cancelConfirmCheck = document.getElementById('cancelConfirmCheck');
+      const cancelError = document.getElementById('cancelError');
+      const cancelSubmitBtn = document.getElementById('cancelSubmitBtn');
+      let cancelTargetId = null;
+
+      function showToast(msg) {
+        const t = document.getElementById('aurexToast');
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => t.classList.remove('show'), 6000);
+      }
+
+      function selectedReason() {
+        const r = cancelReasonList.querySelector('input[name="cancelReason"]:checked');
+        return r ? r.value : '';
+      }
+
+      function syncReasonUi() {
+        cancelReasonList.querySelectorAll('.reason-option').forEach(l => {
+          l.classList.toggle('selected', l.querySelector('input').checked);
+        });
+        const other = selectedReason() === OTHER_REASON;
+        cancelDetailsHint.textContent = other ? '(required)' : '(optional)';
+        cancelDetailsHint.style.color = other ? 'var(--danger)' : 'var(--text-muted)';
+      }
+
+      window.openCancelModal = function(orderId) {
+        const order = ordersData.find(o => o.id === orderId);
+        if (!order) return;
+        cancelTargetId = orderId;
+
+        let subtotal = 0;
+        const lines = (order.items || []).map(i => {
+          subtotal += (i.price || 0) * (i.qty || 1);
+          return `<div class="row"><span>${esc(i.productName || i.title)} <span class="muted">&times; ${i.qty || 1}</span></span></div>`;
+        }).join('');
+        const total = subtotal * 1.12 + (order.shippingFee || 150);
+        cancelSummary.innerHTML = `
+          <div class="row"><strong>Order ${esc(order.id)}</strong><span class="muted">${esc(order.date || '')}</span></div>
+          ${lines}
+          <div class="row" style="border-top:1px solid var(--border-color); margin-top:.4rem; padding-top:.4rem;"><span class="muted">Total</span><strong>&#8369;${total.toLocaleString('en-US', {minimumFractionDigits: 2})}</strong></div>
+          <div class="row"><span class="muted">Status</span><span>${esc(order.statusText || 'Pending')}</span></div>
+          ${(window.AurexOrders && AurexOrders.cancelMsLeft(order) !== null) ? `<div class="row"><span class="muted">Cancellation window</span><span>${AurexOrders.cancelMsLeft(order) > 0 ? AurexOrders.leftText(AurexOrders.cancelMsLeft(order)) + ' left' : 'Closed'}</span></div>` : ''}`;
+
+        cancelReasonList.innerHTML = CANCEL_REASONS.map((r, i) => `
+          <label class="reason-option">
+            <input type="radio" name="cancelReason" value="${esc(r)}" id="cancelReason${i}">
+            <span>${esc(r)}</span>
+          </label>`).join('');
+        cancelReasonList.querySelectorAll('input').forEach(inp => inp.addEventListener('change', () => { syncReasonUi(); cancelError.textContent = ''; }));
+
+        cancelDetails.value = '';
+        cancelConfirmCheck.checked = false;
+        cancelError.textContent = '';
+        cancelSubmitBtn.disabled = false;
+        syncReasonUi();
+        cancelOverlay.classList.add('open');
+      };
+
+      function closeCancelModal() {
+        cancelOverlay.classList.remove('open');
+        cancelTargetId = null;
+      }
+
+      /* apply a change to the order in this customer's list AND the shared admin list */
+      function updateOrderEverywhere(orderId, mutate) {
+        [ordersStorageKey, 'all_platform_orders'].forEach(key => {
+          let list;
+          try { list = JSON.parse(localStorage.getItem(key)); } catch (e) { list = null; }
+          if (!Array.isArray(list)) return;
+          let hit = false;
+          list.forEach(o => { if (o.id === orderId) { mutate(o); hit = true; } });
+          if (hit) localStorage.setItem(key, JSON.stringify(list));
+        });
+      }
+
+      function submitCancelRequest() {
+        if (!cancelTargetId) return;
+        const reason = selectedReason();
+        const details = cancelDetails.value.trim();
+
+        if (!reason) { cancelError.textContent = 'Please choose a reason for cancelling.'; return; }
+        if (reason === OTHER_REASON && details.length < 5) { cancelError.textContent = 'Please tell us your reason in the details box.'; cancelDetails.focus(); return; }
+        if (!cancelConfirmCheck.checked) { cancelError.textContent = 'Please tick the box to confirm you reviewed your order.'; return; }
+
+        const id = cancelTargetId;
+
+        // the window may have closed while the dialog was open
+        if (window.AurexOrders) AurexOrders.autoConfirmPending();
+        let fresh = null;
+        try { fresh = (JSON.parse(localStorage.getItem('all_platform_orders')) || []).find(o => o.id === id); } catch (e) {}
+        fresh = fresh || (JSON.parse(localStorage.getItem(ordersStorageKey)) || []).find(o => o.id === id);
+        if (window.AurexOrders && fresh && !AurexOrders.canRequestCancel(fresh)) {
+          closeCancelModal();
+          renderOrders();
+          showToast('Sorry, the 30-minute cancellation window has closed. Your order is now being processed.');
+          return;
+        }
+
+        updateOrderEverywhere(id, o => {
+          o.prevStatusText = o.statusText;
+          o.prevEta = o.eta;
+          o.cancellationRequest = true;
+          o.cancellationReason = reason;
+          o.cancellationDetails = details;
+          o.cancellationRequestedAt = new Date().toISOString();
+          o.statusText = 'Cancellation Requested';
+          o.badgeClass = 'badge-cancel';
+          o.eta = 'On hold \u2013 pending seller review';
+        });
+
+        closeCancelModal();
+        renderOrders();
+        try { window.dispatchEvent(new Event('aurex-orders-updated')); } catch (e) {}
+        showToast('Cancellation request sent. The seller will review it.');
+      }
+
+      cancelSubmitBtn.addEventListener('click', submitCancelRequest);
+      document.getElementById('cancelKeepBtn').addEventListener('click', closeCancelModal);
+      document.getElementById('cancelModalClose').addEventListener('click', closeCancelModal);
+      cancelOverlay.addEventListener('click', (e) => { if (e.target === cancelOverlay) closeCancelModal(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cancelOverlay.classList.contains('open')) closeCancelModal(); });
+
+      /* ---------- After-sales: rating, refund / return, warranty (customer) ---------- */
+      const CLAIM_REASONS = ['Defective', 'Damaged', 'Wrong item', 'Not working'];
+      const CLAIM_TYPE_TXT = { refund: 'Refund / Return', warranty: 'Warranty' };
+      const CLAIM_STATUS_TXT = { pending: 'Pending review', approved: 'Approved', declined: 'Declined', void: 'Void' };
+      const MAX_CLAIM_PHOTOS = 3;
+      const itemName = i => (i && (i.productName || i.title)) || 'Item';
+      const starsText = n => '\u2605'.repeat(n) + '\u2606'.repeat(5 - n);
+
+      function deliveredButtons(ord) {
+        return `<button class="btn-action" onclick="openRatingModal('${ord.id}')">${ord.rating ? 'Edit Rating' : 'Rate Order'}</button>
+                <button class="btn-action btn-primary-action" onclick="openClaimModal('${ord.id}')">Refund / Warranty</button>`;
+      }
+
+      function afterSalesHtml(ord) {
+        if (String(ord.status || '').toLowerCase() !== 'delivered') return '';
+        const AO = window.AurexOrders;
+        let h = '';
+        if (AO && ord.deliveredAt) {
+          const r = AO.claimWindow(ord, 'refund'), w = AO.claimWindow(ord, 'warranty');
+          h += `<div class="window-note">&#128230; Delivered ${esc(new Date(ord.deliveredAt).toLocaleString())}. Refund / return: <strong>${r.ok ? AO.daysText(r.left) + ' left' : 'window closed'}</strong> &nbsp;|&nbsp; Warranty: <strong>${w.ok ? AO.daysText(w.left) + ' left' : 'expired'}</strong></div>`;
+        }
+        if (ord.rating) {
+          h += `<div class="rating-box"><span class="stars">${starsText(ord.rating.stars)}</span><strong>Your rating</strong>${ord.rating.review ? `<small>${esc(ord.rating.review)}</small>` : ''}</div>`;
+        }
+        (ord.claims || []).forEach(c => {
+          const st = CLAIM_STATUS_TXT[c.status] ? c.status : 'pending';
+          let reply = '';
+          if (st === 'approved') reply = `<div class="claim-reply"><strong>Approved</strong>${c.adminNote ? ' &ndash; ' + esc(c.adminNote) : ''}</div>`;
+          if (st === 'declined') reply = `<div class="claim-reply"><strong>Declined</strong>${c.adminNote ? ' &ndash; ' + esc(c.adminNote) : ''}</div>`;
+          if (st === 'void') reply = `<div class="claim-reply"><strong>Marked void</strong> &ndash; ${esc(c.voidReason || 'No reason given')}${c.adminNote ? `<br>${esc(c.adminNote)}` : ''}</div>`;
+          h += `<div class="claim-card">
+            <div class="claim-top"><strong>${esc(CLAIM_TYPE_TXT[c.type] || c.type)}: ${esc(c.itemName)}</strong><span class="claim-badge ${st}">${CLAIM_STATUS_TXT[st]}</span></div>
+            <div class="claim-meta">${esc(c.id)} &middot; ${esc(c.reason)} &middot; sent ${esc(new Date(c.createdAt).toLocaleString())}</div>
+            <div class="claim-desc">${esc(c.description)}</div>
+            <div class="claim-thumbs">${(c.photos || []).map(p => `<img class="claim-thumb" src="${p}" alt="Claim photo">`).join('')}</div>
+            ${reply}
+          </div>`;
+        });
+        return h;
+      }
+
+      /* save a change to this customer's copy AND the admin's list; if the browser storage is full, undo everything and return false */
+      function safeUpdateOrder(orderId, mutate) {
+        const keys = [ordersStorageKey, 'all_platform_orders'];
+        const before = keys.map(k => localStorage.getItem(k));
+        try {
+          keys.forEach(key => {
+            let list;
+            try { list = JSON.parse(localStorage.getItem(key)); } catch (e) { list = null; }
+            if (!Array.isArray(list)) return;
+            let hit = false;
+            list.forEach(o => { if (o.id === orderId) { mutate(o); hit = true; } });
+            if (hit) localStorage.setItem(key, JSON.stringify(list));
+          });
+          return true;
+        } catch (e) {
+          keys.forEach((k, i) => { try { if (before[i] === null) localStorage.removeItem(k); else localStorage.setItem(k, before[i]); } catch (e2) {} });
+          return false;
+        }
+      }
+
+      function syncPicked(container) {
+        container.querySelectorAll('.reason-option').forEach(l => l.classList.toggle('selected', l.querySelector('input').checked));
+      }
+      const pickedValue = (container, name) => { const r = container.querySelector(`input[name="${name}"]:checked`); return r ? r.value : ''; };
+      const freshOrder = id => (JSON.parse(localStorage.getItem(ordersStorageKey)) || []).find(o => o.id === id);
+
+      /* photo viewer */
+      const lightbox = document.getElementById('photoLightbox');
+      ordersContainer.addEventListener('click', e => {
+        const img = e.target.closest('.claim-thumb');
+        if (!img) return;
+        lightbox.querySelector('img').src = img.src;
+        lightbox.classList.add('open');
+      });
+      lightbox.addEventListener('click', () => lightbox.classList.remove('open'));
+
+      /* ----- rating ----- */
+      const ratingOverlay = document.getElementById('ratingModalOverlay');
+      const starPicker = document.getElementById('starPicker');
+      const ratingReview = document.getElementById('ratingReview');
+      const ratingError = document.getElementById('ratingError');
+      let ratingTargetId = null, ratingValue = 0;
+
+      starPicker.innerHTML = [1, 2, 3, 4, 5].map(n => `<button type="button" class="star-btn" data-v="${n}" role="radio" aria-label="${n} star${n > 1 ? 's' : ''}">\u2605</button>`).join('');
+      function paintStars() {
+        starPicker.querySelectorAll('.star-btn').forEach(b => {
+          const on = Number(b.dataset.v) <= ratingValue;
+          b.classList.toggle('on', on);
+          b.setAttribute('aria-checked', Number(b.dataset.v) === ratingValue ? 'true' : 'false');
+        });
+      }
+      starPicker.addEventListener('click', e => {
+        const b = e.target.closest('.star-btn');
+        if (!b) return;
+        ratingValue = Number(b.dataset.v);
+        ratingError.textContent = '';
+        paintStars();
+      });
+
+      window.openRatingModal = function (orderId) {
+        const order = ordersData.find(o => o.id === orderId);
+        if (!order || String(order.status).toLowerCase() !== 'delivered') return;
+        ratingTargetId = orderId;
+        ratingValue = order.rating ? order.rating.stars : 0;
+        ratingReview.value = order.rating ? (order.rating.review || '') : '';
+        ratingError.textContent = '';
+        document.getElementById('ratingOrderSummary').innerHTML = `<div class="row"><strong>Order ${esc(order.id)}</strong><span class="muted">${esc(order.date || '')}</span></div>` +
+          (order.items || []).map(i => `<div class="row"><span>${esc(itemName(i))} <span class="muted">&times; ${i.qty || 1}</span></span></div>`).join('');
+        paintStars();
+        ratingOverlay.classList.add('open');
+      };
+      function closeRatingModal() { ratingOverlay.classList.remove('open'); ratingTargetId = null; }
+
+      document.getElementById('ratingSubmitBtn').addEventListener('click', () => {
+        if (!ratingTargetId) return;
+        if (ratingValue < 1 || ratingValue > 5) { ratingError.textContent = 'Please tap 1 to 5 stars.'; return; }
+        const stars = ratingValue, review = ratingReview.value.trim().slice(0, 300);
+        const ok = safeUpdateOrder(ratingTargetId, o => { o.rating = { stars, review, at: new Date().toISOString() }; });
+        if (!ok) { ratingError.textContent = 'Could not save: the browser storage is full.'; return; }
+        closeRatingModal();
+        renderOrders();
+        try { window.dispatchEvent(new Event('aurex-orders-updated')); } catch (e) {}
+        showToast('Thank you! Your rating was saved.');
+      });
+      document.getElementById('ratingCancelBtn').addEventListener('click', closeRatingModal);
+      document.getElementById('ratingModalClose').addEventListener('click', closeRatingModal);
+      ratingOverlay.addEventListener('click', e => { if (e.target === ratingOverlay) closeRatingModal(); });
+
+      /* ----- refund / return / warranty ----- */
+      const claimOverlay = document.getElementById('claimModalOverlay');
+      const claimItemList = document.getElementById('claimItemList');
+      const claimTypeList = document.getElementById('claimTypeList');
+      const claimReasonList = document.getElementById('claimReasonList');
+      const claimDetails = document.getElementById('claimDetails');
+      const claimError = document.getElementById('claimError');
+      const claimPhotoInput = document.getElementById('claimPhotoInput');
+      const claimPhotoPreviews = document.getElementById('claimPhotoPreviews');
+      const claimSubmitBtn = document.getElementById('claimSubmitBtn');
+      let claimTargetId = null, claimPhotos = [];
+
+      /* shrink a photo so 1 to 3 of them fit in browser storage (same idea as the parent ID photo) */
+      function readClaimPhoto(file) {
+        return new Promise((resolve, reject) => {
+          const fr = new FileReader();
+          fr.onerror = () => reject();
+          fr.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject();
+            img.onload = () => {
+              const k = Math.min(1, 800 / Math.max(img.width, img.height));
+              const c = document.createElement('canvas');
+              c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+              c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+              resolve(c.toDataURL('image/jpeg', 0.6));
+            };
+            img.src = fr.result;
+          };
+          fr.readAsDataURL(file);
+        });
+      }
+
+      function renderClaimPhotos() {
+        claimPhotoPreviews.innerHTML = claimPhotos.map((p, i) => `<div class="photo-preview"><img src="${p}" alt="Photo ${i + 1}"><button type="button" data-rm="${i}" aria-label="Remove photo ${i + 1}">&times;</button></div>`).join('');
+        document.getElementById('claimPhotoLabel').style.display = claimPhotos.length >= MAX_CLAIM_PHOTOS ? 'none' : '';
+      }
+      claimPhotoPreviews.addEventListener('click', e => {
+        const b = e.target.closest('[data-rm]');
+        if (!b) return;
+        claimPhotos.splice(Number(b.dataset.rm), 1);
+        renderClaimPhotos();
+      });
+      claimPhotoInput.addEventListener('change', async () => {
+        claimError.textContent = '';
+        const files = Array.from(claimPhotoInput.files || []);
+        claimPhotoInput.value = '';
+        for (const f of files) {
+          if (claimPhotos.length >= MAX_CLAIM_PHOTOS) { claimError.textContent = 'You can add up to 3 photos.'; break; }
+          if (!/^image\//.test(f.type)) { claimError.textContent = 'Only image files can be added.'; continue; }
+          if (f.size > 15 * 1024 * 1024) { claimError.textContent = 'That photo is too large (15 MB max).'; continue; }
+          try { claimPhotos.push(await readClaimPhoto(f)); } catch (e) { claimError.textContent = 'One photo could not be read. Try another one.'; }
+        }
+        renderClaimPhotos();
+      });
+
+      window.openClaimModal = function (orderId) {
+        const order = ordersData.find(o => o.id === orderId);
+        if (!order || String(order.status).toLowerCase() !== 'delivered') return;
+        const AO = window.AurexOrders;
+        claimTargetId = orderId;
+        claimPhotos = [];
+        renderClaimPhotos();
+        claimDetails.value = '';
+        claimError.textContent = '';
+        claimSubmitBtn.disabled = false;
+
+        document.getElementById('claimOrderSummary').innerHTML = `<div class="row"><strong>Order ${esc(order.id)}</strong><span class="muted">${esc(order.date || '')}</span></div>` +
+          `<div class="row"><span class="muted">Delivered</span><span>${order.deliveredAt ? esc(new Date(order.deliveredAt).toLocaleString()) : '-'}</span></div>`;
+
+        claimItemList.innerHTML = (order.items || []).map((i, idx) => `
+          <label class="reason-option"><input type="radio" name="claimItem" value="${idx}"><span>${esc(itemName(i))} <span class="muted">&times; ${i.qty || 1}</span></span></label>`).join('');
+
+        const r = AO.claimWindow(order, 'refund'), w = AO.claimWindow(order, 'warranty');
+        const typeRow = (val, label, win) => `
+          <label class="reason-option ${win.ok ? '' : 'disabled'}"><input type="radio" name="claimType" value="${val}" ${win.ok ? '' : 'disabled'}>
+            <span>${label}<span class="opt-note">${win.ok ? AO.daysText(win.left) + ' left to send this request' : 'The ' + (val === 'warranty' ? '1-year' : '7-day') + ' window has closed'}</span></span></label>`;
+        claimTypeList.innerHTML = typeRow('refund', 'Refund / Return (within 7 days of delivery)', r) + typeRow('warranty', 'Warranty (within 1 year of delivery)', w);
+
+        claimReasonList.innerHTML = CLAIM_REASONS.map(x => `<label class="reason-option"><input type="radio" name="claimReason" value="${esc(x)}"><span>${esc(x)}</span></label>`).join('');
+
+        [claimItemList, claimTypeList, claimReasonList].forEach(c => c.querySelectorAll('input').forEach(inp => inp.addEventListener('change', () => { syncPicked(c); claimError.textContent = ''; })));
+        claimOverlay.classList.add('open');
+      };
+      function closeClaimModal() { claimOverlay.classList.remove('open'); claimTargetId = null; claimPhotos = []; }
+
+      claimSubmitBtn.addEventListener('click', () => {
+        if (!claimTargetId) return;
+        const AO = window.AurexOrders;
+        const order = freshOrder(claimTargetId);
+        if (!order) { closeClaimModal(); return; }
+
+        const idxStr = pickedValue(claimItemList, 'claimItem');
+        const type = pickedValue(claimTypeList, 'claimType');
+        const reason = pickedValue(claimReasonList, 'claimReason');
+        const description = claimDetails.value.trim();
+        if (idxStr === '') { claimError.textContent = 'Please choose the item.'; return; }
+        if (!type) { claimError.textContent = 'Please choose refund / return or warranty.'; return; }
+        if (!reason) { claimError.textContent = 'Please choose a reason.'; return; }
+        if (description.length < 10) { claimError.textContent = 'Please describe the problem (at least 10 characters).'; claimDetails.focus(); return; }
+        if (claimPhotos.length < 1) { claimError.textContent = 'Please add at least 1 photo.'; return; }
+        if (claimPhotos.length > MAX_CLAIM_PHOTOS) { claimError.textContent = 'You can add up to 3 photos.'; return; }
+
+        if (!AO.claimWindow(order, type).ok) { claimError.textContent = 'Sorry, the window for this request has closed.'; return; }
+        const idx = Number(idxStr);
+        const item = (order.items || [])[idx];
+        if (!item) { claimError.textContent = 'Please choose the item.'; return; }
+        if ((order.claims || []).some(c => c.itemIndex === idx && c.type === type && c.status === 'pending')) {
+          claimError.textContent = 'You already have a pending ' + CLAIM_TYPE_TXT[type].toLowerCase() + ' request for this item.'; return;
+        }
+
+        const claim = {
+          id: 'CLM-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase(),
+          itemIndex: idx, itemName: itemName(item), type, reason, description,
+          photos: claimPhotos.slice(), status: 'pending', createdAt: new Date().toISOString()
+        };
+        const ok = safeUpdateOrder(claimTargetId, o => { (o.claims = Array.isArray(o.claims) ? o.claims : []).push(claim); });
+        if (!ok) { claimError.textContent = 'Could not save the photos: the browser storage is full. Try fewer or smaller photos.'; return; }
+
+        closeClaimModal();
+        renderOrders();
+        try { window.dispatchEvent(new Event('aurex-orders-updated')); } catch (e) {}
+        showToast('Your ' + CLAIM_TYPE_TXT[type].toLowerCase() + ' request was sent. The seller will review your photos.');
+      });
+      document.getElementById('claimCancelBtn').addEventListener('click', closeClaimModal);
+      document.getElementById('claimModalClose').addEventListener('click', closeClaimModal);
+      claimOverlay.addEventListener('click', e => { if (e.target === claimOverlay) closeClaimModal(); });
+      document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape') return;
+        if (lightbox.classList.contains('open')) lightbox.classList.remove('open');
+        else if (claimOverlay.classList.contains('open')) closeClaimModal();
+        else if (ratingOverlay.classList.contains('open')) closeRatingModal();
+      });
+
+      window.openTrackingModal = function(orderId) {
+        const order = ordersData.find(o => o.id === orderId);
+        if (!order) return;
+
+        modalOrderTitle.textContent = `Tracking Details: ${order.id}`;
+        modalCourierInfo.innerHTML = `
+          <strong>Partner Logistics:</strong> ${order.courier || 'Aurex Logistics Partner'}<br>
+          <strong>Status:</strong> <span style="color: var(--accent);">${order.statusText}</span>
+        `;
+        
+        modalTimeline.innerHTML = '';
+        const currentTimeline = order.timeline || [
+          { title: "Order Placed", desc: "Order details received.", time: order.date, done: true },
+          { title: "Admin Processing", desc: "Approved & verified by Admin.", time: "Completed", done: true },
+          { title: "Out for Delivery", desc: "Picked up by Courier Specialist.", time: "In Progress", done: true }
+        ];
+
+        currentTimeline.forEach(t => {
+          const tItem = document.createElement('div');
+          tItem.className = `timeline-item ${t.done ? 'completed' : ''}`;
+          tItem.innerHTML = `
+            <div class="timeline-title">${t.title}</div>
+            <div class="timeline-desc">${t.desc}</div>
+            <div class="timeline-time">${t.time}</div>
+          `;
+          modalTimeline.appendChild(tItem);
+        });
+
+        modalOverlay.classList.add('open');
+      };
+
+      if (closeModalBtnModal && modalOverlay) {
+        closeModalBtnModal.addEventListener('click', () => { modalOverlay.classList.remove('open'); });
+        modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) modalOverlay.classList.remove('open'); });
+      }
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          tabBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentTab = btn.getAttribute('data-tab');
+          renderOrders();
+        });
+      });
+
+      if (orderSearchInput) {
+        orderSearchInput.addEventListener('input', (e) => {
+          searchQuery = e.target.value.trim();
+          renderOrders();
+        });
+      }
+
+      // run the auto-confirm check now, then refresh whenever an order changes
+      if (window.AurexOrders) AurexOrders.autoConfirmPending();
+      window.addEventListener('aurex-orders-updated', () => renderOrders());
+      window.addEventListener('storage', (e) => { if (!e.key || e.key === ordersStorageKey || e.key === 'all_platform_orders') renderOrders(); });
+
+      renderOrders();
+
+      // keep the countdown and the automatic dispatch up to date
+      setInterval(() => { if (window.AurexOrders) AurexOrders.autoConfirmPending(); renderOrders(); }, 30000);
+
+      // message left by checkout after an order is placed (shown once, no pop-up)
+      try {
+        const notice = sessionStorage.getItem('aurex_order_notice');
+        if (notice) { sessionStorage.removeItem('aurex_order_notice'); showToast(notice); }
+      } catch (e) {}
+    });
+  </script>
+<script src="chat-support.js" defer></script>
+</body>
+</html>

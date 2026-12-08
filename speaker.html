@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="view-mode.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aurex Prime | Hardware Showcase</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+/* ==========================================================================
+   1. THEME & GLOBAL STYLES (Aurex Prime Theme)
+   ========================================================================== */
+:root {
+  --bg-color: #0a0f1d;
+  --card-bg: #121929;
+  --input-bg: #162035;
+  --accent-blue: #00d2ff;
+  --text-main: #ffffff;
+  --text-muted: #8e9bb0;
+  --border-color: #1e2a42;
+  --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --radius: 12px;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  font-family: var(--font-primary);
+  line-height: 1.5;
+  overflow-y: scroll;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+/* ==========================================================================
+   2. NAVBAR
+   ========================================================================== */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.2rem 4%;
+  background: rgba(10, 15, 29, 0.95);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-icon {
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(135deg, #00d2ff, #0055ff);
+  clip-path: polygon(25% 0%, 100% 0%, 75% 100%, 0% 100%);
+}
+
+.logo-text h2 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.logo-text small {
+  color: #3b82f6;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  display: block;
+  margin-top: -2px;
+  text-transform: uppercase;
+}
+
+.nav-links {
+  display: flex;
+  gap: 2.2rem;
+  list-style: none;
+}
+
+.nav-links a {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: var(--transition);
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+  color: var(--text-main);
+}
+
+.cart-btn {
+  background: var(--input-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.cart-btn:hover {
+  border-color: var(--accent-blue);
+}
+
+.cart-badge {
+  background-color: #2563eb;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.75rem;
+  padding: 2px 7px;
+  border-radius: 12px;
+}
+
+/* ==========================================================================
+   3. HERO BANNER & HEADING
+   ========================================================================== */
+.showcase-header {
+  text-align: center;
+  padding: 3rem 1rem 2rem 1rem;
+}
+
+.showcase-title {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.showcase-subtitle {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+/* ==========================================================================
+   4. PRODUCT GRID & CARDS
+   ========================================================================== */
+.product-feed-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 2rem;
+  padding-bottom: 5rem;
+  align-items: start;
+}
+
+.product-card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: var(--transition);
+}
+
+.product-card:hover {
+  transform: translateY(-8px);
+  border-color: var(--accent-blue);
+  box-shadow: 0 12px 30px rgba(0, 210, 255, 0.15);
+}
+
+.product-image-container {
+  position: relative;
+  width: 100%;
+  background: radial-gradient(circle, rgba(22, 32, 53, 0.6) 0%, rgba(10, 15, 29, 0.9) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.product-image-container img {
+  width: 100%;
+  height: auto;
+  max-height: 260px;
+  object-fit: contain;
+  transition: var(--transition);
+  filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5));
+}
+
+.product-card:hover .product-image-container img {
+  transform: scale(1.05);
+}
+
+.product-content-bottom {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  flex-grow: 1;
+  background-color: var(--card-bg);
+  border-top: 1px solid var(--border-color);
+}
+
+.product-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.product-header-row h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.product-header-row .price {
+  color: var(--accent-blue);
+  font-size: 1.1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.product-description {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  flex-grow: 1;
+}
+
+.product-actions-row {
+  display: flex;
+  gap: 0.8rem;
+  margin-top: 0.5rem;
+}
+
+.btn-action {
+  width: 100%;
+  background: var(--input-bg);
+  border: 1px solid var(--border-color);
+  color: #fff;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  text-align: center;
+}
+
+.btn-action.add-to-cart-btn {
+  background: linear-gradient(135deg, rgba(0, 210, 255, 0.15), rgba(0, 85, 255, 0.15));
+  border-color: rgba(0, 210, 255, 0.3);
+}
+
+.btn-action.add-to-cart-btn:hover {
+  background: var(--accent-blue);
+  color: #000;
+  border-color: var(--accent-blue);
+}
+
+/* ==========================================================================
+   5. MODALS (CART)
+   ========================================================================== */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(5px);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+}
+
+.modal-content {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  width: 90%;
+  max-width: 550px;
+  padding: 2rem;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.cart-items-list {
+  max-height: 250px;
+  overflow-y: auto;
+  margin-bottom: 1.5rem;
+}
+
+.cart-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.cart-item-title {
+  font-size: 0.85rem;
+  max-width: 250px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cart-item-price {
+  font-size: 0.85rem;
+  color: var(--accent-blue);
+  font-weight: 600;
+}
+
+.cart-total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.2rem;
+  font-weight: 800;
+  border-top: 1px solid var(--border-color);
+  padding-top: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.checkout-actions {
+  display: flex;
+  gap: 1rem;
+  width: 100%;
+}
+
+.btn-checkout {
+  flex: 1;
+  background: linear-gradient(135deg, #00d2ff, #0055ff);
+  color: #fff;
+  border: none;
+  padding: 0.75rem;
+  border-radius: 6px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-checkout:hover {
+  opacity: 0.9;
+}
+
+.btn-clear {
+  background: var(--input-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  padding: 0.75rem;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-clear:hover {
+  color: #fff;
+  border-color: #ef4444;
+}
+
+/* ==========================================================================
+   6. FOOTER
+   ========================================================================== */
+footer {
+  background-color: #070a14;
+  border-top: 1px solid var(--border-color);
+  padding: 3rem 0 0 0;
+  text-align: center;
+}
+
+.footer-content {
+  max-width: 600px;
+  margin: 0 auto;
+  padding-bottom: 2.5rem;
+}
+
+.footer-brand {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin-bottom: 1.2rem;
+  text-transform: uppercase;
+}
+
+.footer-contact p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 0.4rem;
+}
+
+.footer-bottom {
+  padding: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+    </style>
+  <script src="header.js"></script>
+<style id="aurex-logo-css">
+.logo-container .site-logo{display:flex;align-items:center;text-decoration:none;line-height:0}
+.logo-container .site-logo img{height:60px;width:auto;max-width:100%;display:block;object-fit:contain}
+@media (max-width:720px){.logo-container .site-logo img{height:46px}}
+</style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="navbar">
+        <div class="logo-container"><a href="index.html" class="site-logo"><img src="aurex-logo.png" alt="Aurex Prime - PC Parts &amp; Accessories"></a></div>
+        <nav> 
+            <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="product.html">Products</a></li>
+          <li><a href="about-us.html">About Us</a></li>
+          <li><a href="checkout.html">Checkout</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="track.html">My Orders</a></li>
+            </ul>
+        </nav>
+        <button class="cart-btn" id="cartModalBtn" aria-label="View Cart">
+            <span>🛒</span>
+            <span id="cartCount" class="cart-badge">0</span>
+        </button>
+    </header>
+
+    <main class="container">
+        <!-- Showcase Title -->
+        <section class="showcase-header">
+            <h1 class="showcase-title">Aurex Hardware Showcase</h1>
+            <p class="showcase-subtitle">Explore our elite components & add items directly to your cart</p>
+        </section>
+
+        <!-- Product Feed Grid -->
+        <section class="product-feed-grid">
+
+            <!-- Item 1: JBL Portable Speaker -->
+            <div class="product-card">
+                <div class="product-image-container">
+                    <img src="SPEAK1.jpg" alt="JBL Go 3 Portable Bluetooth Speaker">
+                </div>
+                <div class="product-content-bottom">
+                    <div class="product-header-row">
+                        <h3>JBL Go 3 Portable Bluetooth Speaker</h3>
+                        <p class="price">₱2,499.00</p>
+                    </div>
+                    <p class="product-description">Compact IP67 waterproof Bluetooth speaker with 4.2W output and bold JBL sound.</p>
+                    <div class="product-actions-row">
+                        <button class="btn-action add-to-cart-btn" data-name="JBL Go 3 Portable Bluetooth Speaker" data-price="2499.00">+ Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 2 -->
+            <div class="product-card">
+                <div class="product-image-container">
+                    <img src="SPEAK2.jpg" alt="Creative Pebble Plus 2.1">
+                </div>
+                <div class="product-content-bottom">
+                    <div class="product-header-row">
+                        <h3>Creative Pebble Plus 2.1</h3>
+                        <p class="price">₱2,199.00</p>
+                    </div>
+                    <p class="product-description">Powerful 2.1 USB-powered desktop speaker system featuring a dedicated down-firing subwoofer for deep, immersive audio.</p>
+                    <div class="product-actions-row">
+                        <button class="btn-action add-to-cart-btn" data-name="Creative Pebble Plus 2.1" data-price="2199.00">+ Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 3 -->
+            <div class="product-card">
+                <div class="product-image-container">
+                    <img src="SPEAK3.jpg" alt="Zebronics Multimedia Speakers">
+                </div>
+                <div class="product-content-bottom">
+                    <div class="product-header-row">
+                        <h3>Zebronics Multimedia Speakers</h3>
+                        <p class="price">₱899.00</p>
+                    </div>
+                    <p class="product-description">Sleek 2.0 desktop multimedia speakers offering crisp acoustics, USB power convenience, and stylish aesthetics.</p>
+                    <div class="product-actions-row">
+                        <button class="btn-action add-to-cart-btn" data-name="Zebronics Multimedia Speakers" data-price="899.00">+ Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 4 -->
+            <div class="product-card">
+                <div class="product-image-container">
+                    <img src="SPEAK4.jpg" alt="USB RGB Soundbar with Bluetooth 5.4">
+                </div>
+                <div class="product-content-bottom">
+                    <div class="product-header-row">
+                        <h3>USB RGB Soundbar with Bluetooth 5.4</h3>
+                        <p class="price">₱1,499.00</p>
+                    </div>
+                    <p class="product-description">USB-powered desktop soundbar with RGB lighting, stereo sound and Bluetooth 5.4 to elevate your setup.</p>
+                    <div class="product-actions-row">
+                        <button class="btn-action add-to-cart-btn" data-name="USB RGB Soundbar with Bluetooth 5.4" data-price="1499.00">+ Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 5 -->
+            <div class="product-card">
+                <div class="product-image-container">
+                    <img src="SPEAK5.jpg" alt="Aurex Titan 2.1 Subwoofer System">
+                </div>
+                <div class="product-content-bottom">
+                    <div class="product-header-row">
+                        <h3>Aurex Titan 2.1 Subwoofer System</h3>
+                        <p class="price">₱3,499.00</p>
+                    </div>
+                    <p class="product-description">High-end gaming speaker system with dual satellite drivers and robust subwoofer bass for supreme gaming immersion.</p>
+                    <div class="product-actions-row">
+                        <button class="btn-action add-to-cart-btn" data-name="Aurex Titan 2.1 Subwoofer System" data-price="3499.00">+ Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 6 -->
+            <div class="product-card">
+                <div class="product-image-container">
+                    <img src="SPEAK6.jpg" alt="Lenovo Compact USB Speakers">
+                </div>
+                <div class="product-content-bottom">
+                    <div class="product-header-row">
+                        <h3>Lenovo Compact USB Speakers</h3>
+                        <p class="price">₱799.00</p>
+                    </div>
+                    <p class="product-description">Reliable and space-saving USB desktop speakers built to complement modern workstation environments.</p>
+                    <div class="product-actions-row">
+                        <button class="btn-action add-to-cart-btn" data-name="Lenovo Compact USB Speakers" data-price="799.00">+ Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Cart / Checkout Modal -->
+    <div class="modal-overlay" id="cartModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Your Shopping Cart</h2>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <div class="cart-items-list" id="cartItemsContainer">
+                <!-- Cart items render dynamically -->
+            </div>
+            <div class="cart-total">
+                <span>Total:</span>
+                <span id="cartTotalPrice">₱0.00</span>
+            </div>
+            <div class="checkout-actions">
+                <button class="btn-clear" id="clearCartBtn">Clear</button>
+                <button class="btn-checkout" id="processCheckoutBtn">Proceed to Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer id="contact">
+        <div class="footer-content">
+            <div class="footer-brand">AUREX PRIME</div>
+            <div class="footer-contact">
+                <p>Email: aurexprime@gmail.com</p>
+                <p>Phone: +63 912 345 6789</p>
+                <p>Quezon City, Philippines</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Aurex Prime. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="website.js"></script>
+<script src="chat-support.js" defer></script>
+</body>
+</html>
