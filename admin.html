@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="view-mode.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AUREX PRIME - Admin Management Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #0b0e17;
+            color: #d1d5db;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        .bg-card { background-color: #141a29; }
+        .border-card { border-color: #1f283e; }
+        .text-cyan-accent { color: #00e5ff; }
+        .text-cyan-subhead { color: #00d2d3; }
+        .bg-purple-accent { background-color: #5850ec; }
+        .bg-purple-accent:hover { background-color: #4338ca; }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0b0e17; }
+        ::-webkit-scrollbar-thumb { background: #1f283e; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #2d3a57; }
+
+    </style>
+    <style id="aurex-phone-css" media="(max-width: 720px)">
+            html, body { max-width: 100%; overflow-x: hidden; }
+            #dashboard-view > header { flex-wrap: wrap; gap: .75rem; padding: 1rem !important; }
+            #dashboard-view > header > div:last-child { width: 100%; }
+            #dashboard-view > header > div:last-child > * { flex: 1; justify-content: center; text-align: center; }
+            #dashboard-view > main { padding: 1rem !important; }
+            #dashboard-view table th, #dashboard-view table td { white-space: nowrap; }
+            #dashboard-view table td .whitespace-normal, #claim-review-modal .break-words { white-space: normal; }
+            #toast { right: .75rem; left: .75rem; bottom: .75rem; }
+            #dispatch-popup { right: .75rem; top: .75rem; }
+    </style>
+  <script src="order-rules.js"></script>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-[#1f283e] text-white px-5 py-3 rounded-lg shadow-2xl border border-slate-700 flex items-center space-x-3 pointer-events-none">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <span id="toast-message" class="text-xs font-medium">Notification message</span>
+    </div>
+
+    <!-- Cancellation Review Modal -->
+    <div id="cancel-review-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-[#141a29] border border-[#521c21] rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl relative">
+            <button onclick="closeCancelReview()" aria-label="Close" class="absolute top-4 right-4 text-slate-400 hover:text-white text-base">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="flex items-center space-x-2 text-red-400 font-bold text-sm mb-1">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>Review Cancellation Request</span>
+            </div>
+            <h3 class="text-base font-bold text-white mb-4" id="review-order-id">Order</h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs mb-5" id="review-info"></div>
+
+            <div class="mb-5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Customer's reason</div>
+                <div class="bg-[#0b0e17] border border-[#2a1a24] rounded-lg p-3" id="review-reason"></div>
+            </div>
+
+            <div class="mb-5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Items in this order</div>
+                <div id="review-items" class="space-y-2 border-t border-b border-[#1f283e] py-3 text-xs text-slate-300"></div>
+                <div class="flex justify-between items-center mt-3">
+                    <span class="text-xs text-slate-400 uppercase tracking-wider">Total Amount:</span>
+                    <span class="text-base font-bold text-cyan-accent" id="review-total">&#8369;0.00</span>
+                </div>
+            </div>
+
+            <div id="review-decline-panel" class="hidden mb-5 bg-[#0b0e17] border border-[#1f283e] rounded-lg p-3">
+                <label for="review-decline-reason" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Why are you declining? (the customer will see this)</label>
+                <select id="review-decline-reason" class="w-full bg-[#141a29] border border-[#1f283e] text-white text-xs rounded-lg px-3 py-2 mb-2 outline-none">
+                    <option>Order is already being packed</option>
+                    <option>Order is already out for delivery</option>
+                    <option>Reason is not valid for cancellation</option>
+                    <option>Other</option>
+                </select>
+                <textarea id="review-decline-note" rows="2" maxlength="200" placeholder="Optional note to the customer"
+                    class="w-full bg-[#141a29] border border-[#1f283e] text-white text-xs rounded-lg px-3 py-2 outline-none resize-none"></textarea>
+            </div>
+
+            <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+                <button onclick="closeCancelReview()" class="border border-slate-600 text-slate-300 hover:text-white px-4 py-2 rounded-lg text-xs font-semibold transition-all">Close</button>
+                <button id="review-decline-btn" onclick="onDeclineClick()" class="border border-red-500/60 text-red-400 hover:bg-red-950/30 px-4 py-2 rounded-lg text-xs font-semibold transition-all">
+                    <i class="fa-solid fa-ban mr-1"></i><span id="review-decline-label">Decline Request</span>
+                </button>
+                <button id="review-approve-btn" onclick="approveFromReview()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-xs font-bold transition-all shadow-md">
+                    <i class="fa-solid fa-circle-check mr-1"></i>Approve Cancellation
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Claim Review Modal -->
+    <div id="claim-review-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-[#141a29] border border-[#1f3d4d] rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl relative">
+            <button onclick="closeClaimReview()" aria-label="Close" class="absolute top-4 right-4 text-slate-400 hover:text-white text-base">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="flex items-center space-x-2 text-cyan-accent font-bold text-sm mb-1">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+                <span id="claim-review-type">Claim</span>
+            </div>
+            <h3 class="text-base font-bold text-white mb-4" id="claim-review-title">Claim</h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs mb-5" id="claim-review-info"></div>
+
+            <div class="mb-5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Customer's description</div>
+                <div class="bg-[#0b0e17] border border-[#1f283e] rounded-lg p-3" id="claim-review-desc"></div>
+            </div>
+
+            <div class="mb-5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Photos <span class="normal-case font-normal text-slate-500">(click a photo to enlarge)</span></div>
+                <div id="claim-review-photos" class="grid grid-cols-3 gap-2"></div>
+            </div>
+
+            <div id="claim-decision-panel" class="mb-5 bg-[#0b0e17] border border-[#1f283e] rounded-lg p-3 space-y-3">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Your decision</div>
+                <div class="flex flex-wrap gap-2 text-xs" id="claim-decision-options">
+                    <label class="flex items-center gap-1.5 border border-[#1f283e] rounded-lg px-3 py-2 cursor-pointer text-slate-200"><input type="radio" name="claimDecision" value="approved"> Approve</label>
+                    <label class="flex items-center gap-1.5 border border-[#1f283e] rounded-lg px-3 py-2 cursor-pointer text-slate-200"><input type="radio" name="claimDecision" value="declined"> Decline</label>
+                    <label class="flex items-center gap-1.5 border border-[#1f283e] rounded-lg px-3 py-2 cursor-pointer text-slate-200"><input type="radio" name="claimDecision" value="void"> Mark void</label>
+                </div>
+                <div id="claim-void-wrap" class="hidden">
+                    <label for="claim-void-reason" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Void reason (the customer will see this)</label>
+                    <select id="claim-void-reason" class="w-full bg-[#141a29] border border-[#1f283e] text-white text-xs rounded-lg px-3 py-2 outline-none">
+                        <option>Physical damage</option>
+                        <option>Liquid damage</option>
+                        <option>Opened or modified by the customer</option>
+                        <option>Past the claim window</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="claim-decision-note" id="claim-note-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Note to the customer (optional)</label>
+                    <textarea id="claim-decision-note" rows="2" maxlength="300" placeholder="For example: how the refund or replacement will be handled"
+                        class="w-full bg-[#141a29] border border-[#1f283e] text-white text-xs rounded-lg px-3 py-2 outline-none resize-none"></textarea>
+                </div>
+                <div id="claim-decision-error" class="text-red-400 text-xs min-h-[1rem]" role="alert"></div>
+            </div>
+
+            <div id="claim-decided-box" class="hidden mb-5 bg-[#0b0e17] border border-[#1f283e] rounded-lg p-3 text-xs"></div>
+
+            <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+                <button onclick="closeClaimReview()" class="border border-slate-600 text-slate-300 hover:text-white px-4 py-2 rounded-lg text-xs font-semibold transition-all">Close</button>
+                <button id="claim-save-btn" onclick="saveClaimDecision()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-xs font-bold transition-all shadow-md">
+                    <i class="fa-solid fa-floppy-disk mr-1"></i>Save Decision
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Photo viewer -->
+    <div id="admin-photo-viewer" class="fixed inset-0 z-[70] bg-black/90 hidden items-center justify-center p-4 cursor-zoom-out" onclick="this.classList.add('hidden'); this.classList.remove('flex');">
+        <img alt="Claim photo" class="max-w-full max-h-full rounded-lg">
+    </div>
+
+    <!-- Out-for-delivery pop-up (orders processed and sent out automatically after the 30-minute cancellation window) -->
+    <div id="dispatch-popup" class="fixed top-5 right-5 z-[60] w-80 max-w-[calc(100vw-2.5rem)] hidden">
+        <div class="bg-[#141a29] border border-blue-500/40 rounded-xl shadow-2xl p-4">
+            <div class="flex items-start justify-between">
+                <div class="flex items-center space-x-2 text-blue-400 font-bold text-sm">
+                    <i class="fa-solid fa-truck-fast"></i>
+                    <span>Orders Out for Delivery</span>
+                </div>
+                <button onclick="closeDispatchPopup()" aria-label="Dismiss" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">The 30-minute cancellation window ended, so these orders were processed and sent out for delivery automatically.</p>
+            <div id="dispatch-popup-list" class="mt-3 space-y-2 text-xs max-h-56 overflow-y-auto"></div>
+            <button onclick="closeDispatchPopup()" class="w-full mt-3 bg-purple-accent text-white font-medium py-2 rounded-lg text-xs transition-all">Got it</button>
+        </div>
+    </div>
+
+    <!-- Items Detail Modal -->
+    <div id="items-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-[#141a29] border border-[#1f283e] rounded-xl max-w-md w-full p-6 shadow-2xl relative">
+            <button onclick="closeItemsModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-base">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h3 class="text-base font-bold text-white mb-1" id="modal-order-id">Order Items</h3>
+            <p class="text-xs text-slate-400 mb-4" id="modal-customer-info">Customer details</p>
+            <div id="modal-items-list" class="space-y-2 border-t border-b border-[#1f283e] py-4 my-2 text-xs text-slate-300">
+                <!-- Items inserted dynamically -->
+            </div>
+            <div class="flex justify-between items-center mt-4">
+                <span class="text-xs text-slate-400 uppercase tracking-wider">Total Amount:</span>
+                <span class="text-base font-bold text-cyan-accent" id="modal-total-amount">₱0.00</span>
+            </div>
+            <button onclick="closeItemsModal()" class="w-full mt-5 bg-purple-accent text-white font-medium py-2 rounded-lg text-xs transition-all">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================================================================================== -->
+    <!-- 1. ADMIN LOGIN SCREEN                                                                -->
+    <!-- ==================================================================================== -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-card border border-card rounded-2xl shadow-2xl p-8 relative overflow-hidden">
+            <div class="text-center mb-8">
+                <h1 class="flex justify-center"><img src="aurex-logo.png" alt="Aurex Prime" style="height:84px;width:auto"></h1>
+                <p class="text-xs uppercase tracking-widest text-cyan-subhead font-semibold mt-1">Admin Management Dashboard</p>
+            </div>
+
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-5">
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Username</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
+                            <i class="fa-solid fa-user-shield text-xs"></i>
+                        </span>
+                        <input type="text" id="login-user" required placeholder="Enter username"
+                            class="w-full bg-[#0b0e17] border border-[#1f283e] rounded-xl px-4 py-2.5 pl-10 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-cyan-subhead transition-colors">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Password</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
+                            <i class="fa-solid fa-lock text-xs"></i>
+                        </span>
+                        <input type="password" id="login-pass" required placeholder="Enter password"
+                            class="w-full bg-[#0b0e17] border border-[#1f283e] rounded-xl px-4 py-2.5 pl-10 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-cyan-subhead transition-colors">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+                    <a href="index.html" class="inline-flex items-center space-x-1 text-slate-400 hover:text-white transition-colors">
+                        <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                        <span>Go Back to Home</span>
+                    </a>
+                    <span class="text-cyan-subhead hover:underline cursor-pointer" onclick="showToast('Contact administrator for access support.', 'info')">Need Help?</span>
+                </div>
+
+                <button type="submit" 
+                    class="w-full bg-purple-accent hover:bg-indigo-600 text-white font-semibold py-2.5 rounded-xl text-xs tracking-wider uppercase transition-all shadow-lg shadow-indigo-900/30">
+                    Log In to Dashboard
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ==================================================================================== -->
+    <!-- 2. MAIN DASHBOARD VIEW                                                               -->
+    <!-- ==================================================================================== -->
+    <div id="dashboard-view" class="hidden flex-1 flex flex-col min-h-screen">
+        
+        <!-- Header -->
+        <header class="border-b border-[#1f283e] bg-[#0b0e17]/90 px-8 py-5 flex items-center justify-between sticky top-0 z-30 backdrop-blur-md">
+            <div>
+                <h1><img src="aurex-logo.png" alt="Aurex Prime" style="height:48px;width:auto"></h1>
+                <p class="text-[11px] font-semibold tracking-widest text-cyan-subhead uppercase mt-0.5">ADMIN MANAGEMENT DASHBOARD</p>
+            </div>
+            <div class="flex items-center space-x-3">
+                <a href="index.html" class="bg-[#141a29] hover:bg-[#1a2337] text-slate-300 hover:text-white px-4 py-2 rounded-lg border border-[#2d3a57] text-xs font-semibold transition-all flex items-center space-x-2">
+                    <i class="fa-solid fa-house text-xs"></i>
+                    <span>Go Back to Home</span>
+                </a>
+                <button onclick="handleLogout()" 
+                    class="bg-[#141a29] hover:bg-[#1a2337] text-slate-300 hover:text-white px-5 py-2 rounded-lg border border-[#2d3a57] text-xs font-semibold transition-all">
+                    Log Out
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Content -->
+        <main class="flex-1 p-8 max-w-[1400px] mx-auto w-full space-y-7">
+
+            <!-- Metrics -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-card border border-card rounded-xl p-6 shadow-xl">
+                    <div class="text-[11px] font-bold tracking-wider uppercase text-slate-400 mb-3">TOTAL ORDERS</div>
+                    <div id="metric-total-orders" class="text-4xl font-extrabold text-white">0</div>
+                </div>
+
+                <div class="bg-card border border-card rounded-xl p-6 shadow-xl">
+                    <div class="text-[11px] font-bold tracking-wider uppercase text-slate-400 mb-3">TOTAL REVENUE (COLLECTED)</div>
+                    <div id="metric-total-revenue" class="text-4xl font-extrabold text-cyan-accent">₱0.00</div>
+                </div>
+
+                <div class="bg-card border border-card rounded-xl p-6 shadow-xl">
+                    <div class="text-[11px] font-bold tracking-wider uppercase text-slate-400 mb-3">PENDING ACCEPTANCE / ORDERS</div>
+                    <div id="metric-pending-night" class="text-4xl font-extrabold text-amber-500">0</div>
+                    <div id="auto-confirm-status" class="mt-2 text-[11px] text-slate-400"></div>
+                </div>
+            </div>
+
+            <!-- Customer Cancellation Requests Section -->
+            <div class="bg-card border border-[#521c21] rounded-xl p-6 shadow-xl relative overflow-hidden">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center space-x-2 text-red-500 font-bold text-sm">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span>Customer Cancellation Requests</span>
+                    </div>
+                </div>
+
+                <p class="text-[11px] text-slate-500 mb-3">Customers can only request a cancellation within 30 minutes after placing their order. After that the order is confirmed automatically, processed, and goes Out for Delivery. Open a request to read the reason, then approve or decline it.</p>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-[#2a1a24] text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                <th class="py-3 px-4">ORDER ID</th>
+                                <th class="py-3 px-4">REQUESTED DATE</th>
+                                <th class="py-3 px-4">CANCELLATION REASON & DETAILS</th>
+                                <th class="py-3 px-4 text-center">ACTION</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cancellation-table-body" class="text-xs divide-y divide-[#2a1a24]">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Refund / Return / Warranty Claims Section -->
+            <div class="bg-card border border-[#1f3d4d] rounded-xl p-6 shadow-xl relative overflow-hidden">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center space-x-2 text-cyan-accent font-bold text-sm">
+                        <i class="fa-solid fa-screwdriver-wrench"></i>
+                        <span>Refund, Return &amp; Warranty Claims</span>
+                        <span id="claims-pending-badge" class="hidden ml-2 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 text-[10px] font-bold uppercase tracking-wider"></span>
+                    </div>
+                </div>
+
+                <p class="text-[11px] text-slate-500 mb-3">Customers can send a refund / return request within 7 days after delivery, and a warranty request within 1 year. Open a claim to see the photos, then approve it, decline it, or mark it void with a reason. Voiding is always your decision: a photo cannot prove whether a problem is a defect or customer fault.</p>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-[#1a2e3a] text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                <th class="py-3 px-4">CLAIM / ORDER</th>
+                                <th class="py-3 px-4">ITEM &amp; TYPE</th>
+                                <th class="py-3 px-4">REASON</th>
+                                <th class="py-3 px-4">SENT</th>
+                                <th class="py-3 px-4">STATUS</th>
+                                <th class="py-3 px-4 text-center">ACTION</th>
+                            </tr>
+                        </thead>
+                        <tbody id="claims-table-body" class="text-xs divide-y divide-[#1a2e3a]">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Controls Row -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+                <div class="relative w-full sm:w-96">
+                    <input type="text" id="search-orders-input" oninput="filterOrders()"
+                        class="w-full bg-[#141a29] border border-[#1f283e] rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 transition-colors"
+                        placeholder="Search orders...">
+                </div>
+
+                <div class="flex items-center space-x-3 w-full sm:w-auto justify-end">
+                    <button onclick="refreshData()"
+                        class="bg-purple-accent hover:bg-indigo-600 text-white font-medium px-5 py-2.5 rounded-xl text-xs transition-all shadow-lg flex items-center space-x-2">
+                        <i id="refresh-icon" class="fa-solid fa-rotate text-xs"></i>
+                        <span>Refresh Data</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Orders Table -->
+            <div class="bg-card border border-card rounded-xl shadow-xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-[#1f283e] text-[11px] font-bold uppercase tracking-wider text-slate-400 bg-[#101522]">
+                                <th class="py-4 px-4">ORDER ID</th>
+                                <th class="py-4 px-4">DATE / CUSTOMER</th>
+                                <th class="py-4 px-4">TOTAL AMOUNT</th>
+                                <th class="py-4 px-4">CURRENT STATUS</th>
+                                <th class="py-4 px-4">MANUAL ACTION / STATUS CONTROL</th>
+                                <th class="py-4 px-4">ITEMS</th>
+                                <th class="py-4 px-4 text-center">DELETE</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-table-body" class="text-xs divide-y divide-[#1f283e]">
+                            <!-- Orders inserted dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="orders-empty-state" class="py-12 text-center text-slate-500 text-xs">
+                    No orders placed yet from checkout.
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+
+    <!-- ==================================================================================== -->
+    <!-- 3. REAL-TIME STORAGE & DASHBOARD LOGIC                                              -->
+    <!-- ==================================================================================== -->
+    <script>
+        const STORAGE_KEY = 'all_platform_orders';
+
+        let orders = loadOrders();
+
+        const escHtml = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        function loadOrders() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            if (data) {
+                try {
+                    return JSON.parse(data);
+                } catch (e) {
+                    console.error('Error parsing orders:', e);
+                }
+            }
+            return [];
+        }
+
+        function saveOrdersAndSync() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+            window.dispatchEvent(new Event('storage'));
+        }
+
+        window.addEventListener('storage', function(e) {
+            if (!e.key || e.key === STORAGE_KEY) {
+                orders = loadOrders();
+                renderDashboard();
+                showToast('Orders synchronized successfully!', 'info');
+            }
+        });
+
+        // refresh when the auto-confirm check changes an order
+        window.addEventListener('aurex-orders-updated', function () {
+            if (!document.getElementById('dashboard-view').classList.contains('hidden')) renderDashboard();
+        });
+
+        // --- AUTHENTICATION ---
+        function handleLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('login-user').value.trim();
+            const pass = document.getElementById('login-pass').value.trim();
+
+            if (user === 'admin' && pass === 'admin123') {
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('dashboard-view').classList.remove('hidden');
+                AurexOrders.autoConfirmPending();
+                renderDashboard();
+                showToast('Welcome back, Admin!', 'success');
+            } else {
+                showToast('Invalid username or password!', 'error');
+            }
+        }
+
+        function handleLogout() {
+            document.getElementById('dashboard-view').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('login-user').value = '';
+            document.getElementById('login-pass').value = '';
+            showToast('Logged out successfully.', 'info');
+        }
+
+
+        // --- DASHBOARD RENDER LOGIC ---
+        function renderDashboard() {
+            orders = loadOrders();
+            document.getElementById('metric-total-orders').innerText = orders.length;
+
+            const collectedRevenue = orders.reduce((sum, ord) => {
+                const status = (ord.status || '').toLowerCase();
+                let subtotal = 0;
+                if (ord.items && Array.isArray(ord.items)) {
+                    ord.items.forEach(i => { subtotal += (i.price || 0) * (i.qty || 1); });
+                }
+                const totalAmt = Number(ord.totalAmount) || Number(ord.amount) || (subtotal * 1.12 + (ord.shippingFee || 150));
+
+                if (['confirmed', 'to ship', 'toship', 'toreceive', 'out for delivery', 'delivered', 'completed'].includes(status) && !AurexOrders.isPending(ord) && !ord.cancellationRequest) {
+                    return sum + totalAmt;
+                }
+                return sum;
+            }, 0);
+
+            document.getElementById('metric-total-revenue').innerText = 
+                '₱' + collectedRevenue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            const pendingCount = orders.filter(o => AurexOrders.isPending(o)).length;
+
+            document.getElementById('metric-pending-night').innerText = pendingCount;
+            document.getElementById('auto-confirm-status').innerHTML = AurexOrders.isOpen()
+                ? '<span class="text-emerald-400">&#9679; Auto-confirm ON</span> (30 min after each order, ' + AurexOrders.hoursText() + ')'
+                : '<span class="text-amber-400">&#9679; Shop closed</span>: pending orders auto-confirm once the shop opens at 6:00 AM';
+
+            const cancellationRequests = orders.filter(o => o.cancellationRequest || o.status === 'Cancellation Requested');
+            const cancelBody = document.getElementById('cancellation-table-body');
+            
+            if (cancellationRequests.length === 0) {
+                cancelBody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="py-6 text-center text-slate-500 text-xs">
+                            No active customer cancellation requests.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                cancelBody.innerHTML = cancellationRequests.map((item) => `
+                    <tr class="hover:bg-red-950/10 transition-colors">
+                        <td class="py-3.5 px-4">
+                            <div class="font-bold text-red-400">${escHtml(item.id)}</div>
+                            <div class="text-slate-400 text-[11px]">${escHtml(item.userName || (item.shippingInfo ? item.shippingInfo.fullName : 'Guest'))}</div>
+                        </td>
+                        <td class="py-3.5 px-4 text-slate-300">${item.cancellationRequestedAt ? new Date(item.cancellationRequestedAt).toLocaleString() : (item.date || '-')}</td>
+                        <td class="py-3.5 px-4">
+                            <div class="text-white font-semibold">${escHtml(item.cancellationReason || 'Requested Cancellation')}</div>
+                            ${item.cancellationDetails ? `<div class="text-slate-400 mt-1">${escHtml(item.cancellationDetails)}</div>` : ''}
+                        </td>
+                        <td class="py-3.5 px-4 text-center">
+                            <button onclick="openCancelReview('${item.id}')"
+                                class="bg-[#0b0e17] hover:bg-cyan-950/30 border border-[#00d2d3] text-[#00d2d3] hover:text-cyan-200 px-3.5 py-1.5 rounded text-xs font-semibold transition-all">
+                                <i class="fa-solid fa-magnifying-glass mr-1"></i>Review &amp; Decide
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            renderClaimsTable();
+            renderOrdersTable(orders);
+            checkDispatchAlerts();
+        }
+
+        function renderOrdersTable(ordersList) {
+            const ordersBody = document.getElementById('orders-table-body');
+            const emptyState = document.getElementById('orders-empty-state');
+
+            if (!ordersList || ordersList.length === 0) {
+                ordersBody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                ordersBody.innerHTML = ordersList.map((order) => {
+                    let subtotal = 0;
+                    if (order.items && Array.isArray(order.items)) {
+                        order.items.forEach(i => { subtotal += (i.price || 0) * (i.qty || 1); });
+                    }
+                    const totalAmt = Number(order.totalAmount) || Number(order.amount) || (subtotal * 1.12 + (order.shippingFee || 150));
+                    const custName = order.userName || (order.shippingInfo ? order.shippingInfo.fullName : 'Guest Customer');
+                    const orderDate = order.date || 'Recent';
+                    const currentStat = (order.status || 'pending').toLowerCase();
+
+                    // Kapag pending, Confirm Order button lang ang lalabas. 
+                    // Kapag na-confirm na o hindi na pending, wala na itong ipinapakitang button o option (blangko/malinis).
+                    let actionControlsHtml = '';
+                    if (AurexOrders.isPending(order)) {
+                        actionControlsHtml = `
+                            <button onclick="confirmOrderAction('${order.id}')" 
+                                class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3.5 py-2 rounded-lg text-xs transition-all shadow-md flex items-center space-x-1.5">
+                                <i class="fa-solid fa-circle-check text-xs"></i>
+                                <span>Confirm Order</span>
+                            </button>
+                        `;
+                    } else if (currentStat === 'toreceive' && !order.cancellationRequest) {
+                        actionControlsHtml = `
+                            <button onclick="markDelivered('${order.id}')"
+                                class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-3.5 py-2 rounded-lg text-xs transition-all shadow-md flex items-center space-x-1.5">
+                                <i class="fa-solid fa-box-open text-xs"></i>
+                                <span>Mark Delivered</span>
+                            </button>
+                        `;
+                    } else {
+                        actionControlsHtml = `
+                            <span class="text-slate-500 text-[11px]">-</span>
+                        `;
+                    }
+
+                    return `
+                    <tr class="hover:bg-[#1a2235] transition-colors">
+                        <td class="py-3.5 px-4 font-bold text-red-400">
+                            ${order.id}
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <div class="text-slate-300 text-[11px]">${orderDate}</div>
+                            <div class="text-white font-medium">${custName}</div>
+                        </td>
+                        <td class="py-3.5 px-4 font-bold text-slate-200">
+                            ₱${totalAmt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <span class="px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wider ${getStatusBadgeClass(order.statusText || order.status)}">
+                                ${order.statusText || order.status || 'Pending Review'}
+                            </span>
+                            ${order.needsReview && order.reviewReason ? `<div class="text-[10px] text-red-400 mt-1">Check: ${order.reviewReason}</div>` : ''}
+                            ${order.accountVerified ? `<div class="text-[10px] text-emerald-400 mt-1">&#10003; Verified account (email + mobile)</div>` : ''}
+                            ${order.dispatchedBy === 'auto' ? `<div class="text-[10px] text-blue-400 mt-1">Auto-processed after the 30-minute cancellation window</div>` : ''}
+                            ${order.deliveredAt ? `<div class="text-[10px] text-emerald-400 mt-1">Delivered ${escHtml(fmtDateTime(order.deliveredAt))} (${order.deliveredBy === 'admin' ? 'marked by admin' : 'automatic, 1 day after dispatch'})</div>` : ''}
+                            ${order.rating ? `<div class="text-[10px] text-amber-400 mt-1" title="${escHtml(order.rating.review || '')}">${'\u2605'.repeat(order.rating.stars)}${'\u2606'.repeat(5 - order.rating.stars)} customer rating${order.rating.review ? ': ' + escHtml(order.rating.review.length > 60 ? order.rating.review.slice(0, 60) + '...' : order.rating.review) : ''}</div>` : ''}
+                            ${(order.claims || []).some(c => c.status === 'pending') ? `<div class="text-[10px] text-cyan-300 mt-1">Open claim waiting for review</div>` : ''}
+                        </td>
+                        <td class="py-3.5 px-4">
+                            ${actionControlsHtml}
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <button onclick="openItemsModal('${order.id}')" class="text-cyan-subhead hover:underline font-semibold">
+                                View Items (${Array.isArray(order.items) ? order.items.length : 1})
+                            </button>
+                        </td>
+                        <td class="py-3.5 px-4 text-center">
+                            <button onclick="deleteOrder('${order.id}')" class="text-slate-500 hover:text-red-400 transition-colors p-1.5">
+                                <i class="fa-solid fa-trash-can text-sm"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `}).join('');
+            }
+        }
+
+        function getStatusBadgeClass(status) {
+            const s = (status || '').toLowerCase();
+            if (s.includes('ship') || s === 'toship') return 'bg-amber-500/10 text-amber-400 border border-amber-500/30';
+            if (s.includes('delivery') || s.includes('receive') || s === 'toreceive' || s === 'out for delivery') return 'bg-blue-500/10 text-blue-400 border border-blue-500/30';
+            if (s.includes('review') || s.includes('deliver') || s === 'delivered') return 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30';
+            if (s.includes('cancel')) return 'bg-red-500/10 text-red-400 border border-red-500/30';
+            return 'bg-purple-500/10 text-purple-400 border border-purple-500/30';
+        }
+
+
+        // --- INTERACTIVE ACTIONS & SYNC WITH TRACK.HTML ---
+        function confirmOrderAction(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            if (order) {
+                AurexOrders.confirm(order, 'admin');
+
+                saveOrdersAndSync();
+
+                if (order.userKey) {
+                    const userKeyStorage = `userOrders_${order.userKey}`;
+                    let userOrders = JSON.parse(localStorage.getItem(userKeyStorage)) || [];
+                    userOrders = userOrders.map(uo => uo.id === orderId ? order : uo);
+                    localStorage.setItem(userKeyStorage, JSON.stringify(userOrders));
+                }
+
+                renderDashboard();
+                showToast(`Order ${orderId} confirmed successfully!`, 'success');
+            }
+        }
+
+        // copy an order change into the customer's own list too
+        function syncUserCopy(order) {
+            if (!order || !order.userKey) return;
+            const key = `userOrders_${order.userKey}`;
+            let list = [];
+            try { list = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
+            list = list.map(uo => uo.id === order.id ? order : uo);
+            localStorage.setItem(key, JSON.stringify(list));
+        }
+
+        const fmtDateTime = (iso) => { const d = new Date(iso); return isNaN(d) ? '-' : d.toLocaleString(); };
+        const peso = (n) => '₱' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        // --- CANCELLATION REVIEW (approve / decline) ---
+        let reviewOrderId = null;
+        let declineArmed = false;
+
+        function openCancelReview(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+            reviewOrderId = orderId;
+            declineArmed = false;
+
+            const info = order.shippingInfo || {};
+            let subtotal = 0;
+            const items = Array.isArray(order.items) ? order.items : [];
+            items.forEach(i => { subtotal += (i.price || 0) * (i.qty || 1); });
+            const total = Number(order.totalAmount) || Number(order.amount) || (subtotal * 1.12 + (order.shippingFee || 150));
+
+            let timing = '-';
+            const confAt = order.confirmedAt ? Date.parse(order.confirmedAt) : NaN;
+            const placedAt = order.placedAt ? Date.parse(order.placedAt) : NaN;
+            const reqAt = order.cancellationRequestedAt ? Date.parse(order.cancellationRequestedAt) : NaN;
+            if (!isNaN(placedAt) && !isNaN(reqAt)) {
+                const mins = Math.max(0, Math.round((reqAt - placedAt) / 60000));
+                timing = `${mins} min after the order was placed (inside the 30-minute window)`;
+            } else if (!isNaN(confAt) && !isNaN(reqAt)) {
+                const mins = Math.max(0, Math.round((reqAt - confAt) / 60000));
+                timing = `${mins} min after confirmation`;
+            } else if (!isNaN(reqAt)) {
+                timing = 'Before the order was confirmed';
+            }
+
+            const cell = (label, value) => `
+                <div class="bg-[#0b0e17] border border-[#1f283e] rounded-lg p-3">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">${label}</div>
+                    <div class="text-slate-200 break-words">${value || '-'}</div>
+                </div>`;
+
+            document.getElementById('review-order-id').innerText = `Order ${order.id}`;
+            document.getElementById('review-info').innerHTML =
+                cell('Customer', escHtml(order.userName || info.fullName || 'Guest')) +
+                cell('Contact', escHtml([info.gmail, info.phone].filter(Boolean).join(' | '))) +
+                cell('Delivery address', escHtml(info.address)) +
+                cell('Payment method', escHtml(order.paymentMethod)) +
+                cell('Order placed', escHtml(order.date)) +
+                cell('Order confirmed', order.confirmedAt ? escHtml(fmtDateTime(order.confirmedAt)) : 'Not confirmed yet') +
+                cell('Cancellation requested', order.cancellationRequestedAt ? escHtml(fmtDateTime(order.cancellationRequestedAt)) : '-') +
+                cell('Request timing', escHtml(timing));
+
+            document.getElementById('review-reason').innerHTML =
+                `<div class="text-white font-semibold">${escHtml(order.cancellationReason || 'Requested Cancellation')}</div>` +
+                (order.cancellationDetails
+                    ? `<div class="text-slate-300 mt-1.5">${escHtml(order.cancellationDetails)}</div>`
+                    : `<div class="text-slate-500 mt-1.5 italic">No extra details were given.</div>`);
+
+            document.getElementById('review-items').innerHTML = items.length
+                ? items.map(i => `
+                    <div class="flex justify-between items-center">
+                        <div><span class="font-semibold text-white">${escHtml(i.productName || i.title || i.name || 'Aurex Product')}</span><span class="text-slate-500 ml-2">x${i.qty || 1}</span></div>
+                        <span class="text-slate-300">${peso((i.price || 0) * (i.qty || 1))}</span>
+                    </div>`).join('')
+                : '<div class="text-slate-400">No item details.</div>';
+            document.getElementById('review-total').innerText = peso(total);
+
+            document.getElementById('review-decline-panel').classList.add('hidden');
+            document.getElementById('review-decline-label').innerText = 'Decline Request';
+            document.getElementById('review-decline-note').value = '';
+            document.getElementById('review-decline-reason').selectedIndex = 0;
+            document.getElementById('cancel-review-modal').classList.remove('hidden');
+        }
+
+        function closeCancelReview() {
+            document.getElementById('cancel-review-modal').classList.add('hidden');
+            reviewOrderId = null;
+            declineArmed = false;
+        }
+
+        // first click opens the decline choices, second click confirms the decline
+        function onDeclineClick() {
+            if (!reviewOrderId) return;
+            if (!declineArmed) {
+                declineArmed = true;
+                document.getElementById('review-decline-panel').classList.remove('hidden');
+                document.getElementById('review-decline-label').innerText = 'Confirm Decline';
+                return;
+            }
+            declineCancellation(
+                reviewOrderId,
+                document.getElementById('review-decline-reason').value,
+                document.getElementById('review-decline-note').value.trim()
+            );
+        }
+
+        function approveFromReview() {
+            if (reviewOrderId) approveCancellation(reviewOrderId);
+        }
+
+        function approveCancellation(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+            order.cancellationRequest = false;
+            order.status = 'Cancelled';
+            order.statusText = 'Cancelled';
+            order.badgeClass = 'badge-cancel';
+            order.cancelledAt = new Date().toISOString();
+            order.cancelDecidedBy = 'admin';
+            saveOrdersAndSync();
+            syncUserCopy(order);
+            closeCancelReview();
+            renderDashboard();
+            showToast(`Cancellation for ${orderId} approved. The order is cancelled.`, 'success');
+        }
+
+        function declineCancellation(orderId, reasonLabel, note) {
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+            order.cancellationRequest = false;
+            order.cancellationDeclined = true;
+            order.cancellationDeclineReason = reasonLabel;
+            order.cancellationDeclineNote = note;
+            order.cancellationDeclinedAt = new Date().toISOString();
+            order.status = 'toship';
+            order.statusText = order.prevStatusText || (order.confirmedBySeller ? 'To Ship (Confirmed)' : 'To Ship (Pending Review)');
+            order.badgeClass = 'badge-toship';
+            if (order.prevEta) order.eta = order.prevEta;
+            saveOrdersAndSync();
+            syncUserCopy(order);
+            closeCancelReview();
+            // if the 30-minute window already ended, the order is processed right away
+            AurexOrders.autoConfirmPending();
+            renderDashboard();
+            showToast(`Cancellation for ${orderId} declined. The order continues as normal.`, 'info');
+        }
+
+        // --- POP-UP for orders sent Out for Delivery automatically ---
+        function checkDispatchAlerts() {
+            if (document.getElementById('dashboard-view').classList.contains('hidden')) return;
+            let fresh = loadOrders();
+            const newly = fresh.filter(o => o.dispatchedBy === 'auto' && o.adminNotified === false);
+            if (!newly.length) return;
+
+            const list = document.getElementById('dispatch-popup-list');
+            list.insertAdjacentHTML('afterbegin', newly.map(o => {
+                const total = Number(o.totalAmount) || Number(o.amount) ||
+                    ((Array.isArray(o.items) ? o.items.reduce((s, i) => s + (i.price || 0) * (i.qty || 1), 0) : 0) * 1.12 + (o.shippingFee || 150));
+                const who = o.userName || (o.shippingInfo ? o.shippingInfo.fullName : 'Guest');
+                return `<div class="bg-[#0b0e17] border border-[#1f283e] rounded-lg p-2.5">
+                    <div class="font-bold text-blue-300">${escHtml(o.id)}</div>
+                    <div class="text-slate-300">${escHtml(who)} &middot; ${peso(total)}</div>
+                    <div class="text-[10px] text-slate-500">Out for delivery since ${escHtml(fmtDateTime(o.dispatchedAt))}</div>
+                </div>`;
+            }).join(''));
+            document.getElementById('dispatch-popup').classList.remove('hidden');
+
+            // show each order's pop-up only once
+            fresh = fresh.map(o => newly.some(n => n.id === o.id) ? Object.assign(o, { adminNotified: true }) : o);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+            orders = fresh;
+        }
+
+        function closeDispatchPopup() {
+            document.getElementById('dispatch-popup').classList.add('hidden');
+            document.getElementById('dispatch-popup-list').innerHTML = '';
+        }
+
+        // --- MARK AS DELIVERED (by hand; otherwise it happens automatically 1 day after dispatch) ---
+        function markDelivered(orderId) {
+            orders = loadOrders();
+            const order = orders.find(o => o.id === orderId);
+            if (!order || String(order.status).toLowerCase() !== 'toreceive') return;
+            AurexOrders.deliver(order, 'admin');
+            saveOrdersAndSync();
+            syncUserCopy(order);
+            renderDashboard();
+            showToast(`Order ${orderId} marked as delivered.`, 'success');
+        }
+
+        // --- REFUND / RETURN / WARRANTY CLAIMS ---
+        const CLAIM_TYPE_TXT = { refund: 'Refund / Return', warranty: 'Warranty' };
+        const CLAIM_STATUS_TXT = { pending: 'Pending', approved: 'Approved', declined: 'Declined', void: 'Void' };
+        const CLAIM_BADGE = {
+            pending: 'bg-amber-500/10 text-amber-400 border border-amber-500/30',
+            approved: 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30',
+            declined: 'bg-red-500/10 text-red-400 border border-red-500/30',
+            void: 'bg-slate-500/10 text-slate-300 border border-slate-500/30'
+        };
+
+        function allClaims(list) {
+            const rows = [];
+            (list || []).forEach(o => (Array.isArray(o.claims) ? o.claims : []).forEach(c => rows.push({ o, c })));
+            const rank = c => (c.status === 'pending' ? 0 : 1);
+            rows.sort((a, b) => rank(a.c) - rank(b.c) || Date.parse(b.c.createdAt) - Date.parse(a.c.createdAt));
+            return rows;
+        }
+
+        function renderClaimsTable() {
+            const body = document.getElementById('claims-table-body');
+            const badge = document.getElementById('claims-pending-badge');
+            const rows = allClaims(orders);
+            const pending = rows.filter(r => r.c.status === 'pending').length;
+            badge.textContent = pending + ' pending';
+            badge.classList.toggle('hidden', pending === 0);
+
+            if (!rows.length) {
+                body.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500 text-xs">No refund, return or warranty claims yet.</td></tr>`;
+                return;
+            }
+            body.innerHTML = rows.map(({ o, c }) => {
+                const st = CLAIM_STATUS_TXT[c.status] ? c.status : 'pending';
+                const who = o.userName || (o.shippingInfo ? o.shippingInfo.fullName : 'Guest');
+                return `
+                <tr class="hover:bg-cyan-950/10 transition-colors">
+                    <td class="py-3.5 px-4">
+                        <div class="font-bold text-cyan-accent">${escHtml(c.id)}</div>
+                        <div class="text-slate-400 text-[11px]">${escHtml(o.id)} &middot; ${escHtml(who)}</div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="text-white font-semibold">${escHtml(c.itemName)}</div>
+                        <div class="text-slate-400 text-[11px]">${escHtml(CLAIM_TYPE_TXT[c.type] || c.type)}</div>
+                    </td>
+                    <td class="py-3.5 px-4 text-slate-300">${escHtml(c.reason)}<div class="text-[11px] text-slate-500">${(c.photos || []).length} photo(s)</div></td>
+                    <td class="py-3.5 px-4 text-slate-300">${escHtml(fmtDateTime(c.createdAt))}</td>
+                    <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wider ${CLAIM_BADGE[st]}">${CLAIM_STATUS_TXT[st]}</span>${st === 'void' && c.voidReason ? `<div class="text-[10px] text-slate-400 mt-1">${escHtml(c.voidReason)}</div>` : ''}</td>
+                    <td class="py-3.5 px-4 text-center">
+                        <button onclick="openClaimReview('${escHtml(o.id)}','${escHtml(c.id)}')"
+                            class="bg-[#0b0e17] hover:bg-cyan-950/30 border border-[#00d2d3] text-[#00d2d3] hover:text-cyan-200 px-3.5 py-1.5 rounded text-xs font-semibold transition-all">
+                            <i class="fa-solid fa-magnifying-glass mr-1"></i>${st === 'pending' ? 'Review &amp; Decide' : 'View'}
+                        </button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        let claimReview = null;   // { orderId, claimId }
+
+        function openClaimPhoto(i) {
+            if (!claimReview) return;
+            const order = loadOrders().find(o => o.id === claimReview.orderId);
+            const claim = order && (order.claims || []).find(c => c.id === claimReview.claimId);
+            if (!claim || !claim.photos || !claim.photos[i]) return;
+            const v = document.getElementById('admin-photo-viewer');
+            v.querySelector('img').src = claim.photos[i];
+            v.classList.remove('hidden'); v.classList.add('flex');
+        }
+
+        function syncClaimDecisionUi() {
+            const d = (document.querySelector('input[name="claimDecision"]:checked') || {}).value || '';
+            document.getElementById('claim-void-wrap').classList.toggle('hidden', d !== 'void');
+            document.getElementById('claim-note-label').textContent = d === 'declined' ? 'Why are you declining? (required, the customer will see this)'
+                : d === 'void' ? 'Extra note to the customer (optional)' : 'Note to the customer (optional)';
+            document.querySelectorAll('#claim-decision-options label').forEach(l => {
+                const on = l.querySelector('input').checked;
+                l.classList.toggle('border-cyan-400', on); l.classList.toggle('bg-cyan-950/30', on);
+            });
+        }
+        document.addEventListener('change', e => { if (e.target && e.target.name === 'claimDecision') { syncClaimDecisionUi(); document.getElementById('claim-decision-error').textContent = ''; } });
+
+        function openClaimReview(orderId, claimId) {
+            orders = loadOrders();
+            const order = orders.find(o => o.id === orderId);
+            const claim = order && (order.claims || []).find(c => c.id === claimId);
+            if (!claim) return;
+            claimReview = { orderId, claimId };
+
+            const info = order.shippingInfo || {};
+            const delivered = order.deliveredAt ? Date.parse(order.deliveredAt) : NaN;
+            const sent = Date.parse(claim.createdAt);
+            let timing = '-';
+            if (!isNaN(delivered) && !isNaN(sent)) {
+                const days = Math.max(0, Math.floor((sent - delivered) / 86400000));
+                const limit = claim.type === 'warranty' ? 365 : 7;
+                timing = `${days} day(s) after delivery (limit ${limit} days, ${days <= limit ? 'inside the window' : 'PAST the window'})`;
+            }
+            const cell = (label, value) => `
+                <div class="bg-[#0b0e17] border border-[#1f283e] rounded-lg p-3">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">${label}</div>
+                    <div class="text-slate-200 break-words">${value || '-'}</div>
+                </div>`;
+
+            document.getElementById('claim-review-type').textContent = CLAIM_TYPE_TXT[claim.type] || claim.type;
+            document.getElementById('claim-review-title').textContent = `${claim.id} - ${claim.itemName}`;
+            document.getElementById('claim-review-info').innerHTML =
+                cell('Customer', escHtml(order.userName || info.fullName || 'Guest')) +
+                cell('Contact', escHtml([info.gmail, info.phone].filter(Boolean).join(' | '))) +
+                cell('Order', escHtml(order.id)) +
+                cell('Reason chosen', escHtml(claim.reason)) +
+                cell('Delivered', order.deliveredAt ? escHtml(fmtDateTime(order.deliveredAt)) : '-') +
+                cell('Claim sent', escHtml(fmtDateTime(claim.createdAt))) +
+                cell('Timing', escHtml(timing)) +
+                cell('Payment method', escHtml(order.paymentMethod));
+            document.getElementById('claim-review-desc').innerHTML = `<div class="text-slate-200 whitespace-pre-wrap break-words">${escHtml(claim.description)}</div>`;
+            document.getElementById('claim-review-photos').innerHTML = (claim.photos || []).map((p, i) =>
+                `<img src="${p}" alt="Claim photo ${i + 1}" onclick="openClaimPhoto(${i})" class="w-full h-32 object-cover rounded-lg border border-[#1f283e] cursor-zoom-in hover:border-cyan-400 transition-colors">`).join('')
+                || '<div class="text-slate-500 text-xs col-span-3">No photos.</div>';
+
+            const decided = claim.status && claim.status !== 'pending';
+            document.getElementById('claim-decision-panel').classList.toggle('hidden', decided);
+            document.getElementById('claim-save-btn').classList.toggle('hidden', decided);
+            const box = document.getElementById('claim-decided-box');
+            box.classList.toggle('hidden', !decided);
+            if (decided) {
+                box.innerHTML = `<div class="font-bold text-white mb-1">Decision: ${escHtml(CLAIM_STATUS_TXT[claim.status] || claim.status)}</div>` +
+                    (claim.status === 'void' ? `<div class="text-slate-300">Void reason: ${escHtml(claim.voidReason || '-')}</div>` : '') +
+                    (claim.adminNote ? `<div class="text-slate-300 mt-1">${escHtml(claim.adminNote)}</div>` : '') +
+                    `<div class="text-slate-500 mt-1">${claim.decidedAt ? escHtml(fmtDateTime(claim.decidedAt)) : ''}</div>`;
+            }
+
+            document.querySelectorAll('input[name="claimDecision"]').forEach(r => r.checked = false);
+            document.getElementById('claim-decision-note').value = '';
+            document.getElementById('claim-void-reason').selectedIndex = 0;
+            document.getElementById('claim-decision-error').textContent = '';
+            syncClaimDecisionUi();
+            document.getElementById('claim-review-modal').classList.remove('hidden');
+        }
+
+        function closeClaimReview() {
+            document.getElementById('claim-review-modal').classList.add('hidden');
+            claimReview = null;
+        }
+
+        function saveClaimDecision() {
+            if (!claimReview) return;
+            const err = document.getElementById('claim-decision-error');
+            const decision = (document.querySelector('input[name="claimDecision"]:checked') || {}).value || '';
+            const note = document.getElementById('claim-decision-note').value.trim();
+            if (!decision) { err.textContent = 'Choose Approve, Decline or Mark void.'; return; }
+            if (decision === 'declined' && note.length < 3) { err.textContent = 'Please write why the claim is declined.'; return; }
+
+            orders = loadOrders();
+            const order = orders.find(o => o.id === claimReview.orderId);
+            const claim = order && (order.claims || []).find(c => c.id === claimReview.claimId);
+            if (!claim) { closeClaimReview(); return; }
+            if (claim.status !== 'pending') { closeClaimReview(); renderDashboard(); return; }
+
+            claim.status = decision;
+            claim.adminNote = note;
+            claim.decidedAt = new Date().toISOString();
+            claim.decidedBy = 'admin';
+            if (decision === 'void') claim.voidReason = document.getElementById('claim-void-reason').value;
+            else delete claim.voidReason;
+
+            const id = claim.id;
+            saveOrdersAndSync();
+            syncUserCopy(order);
+            closeClaimReview();
+            renderDashboard();
+            showToast(`Claim ${id} ${decision === 'void' ? 'marked void' : decision}.`, decision === 'approved' ? 'success' : 'info');
+        }
+
+        function deleteOrder(orderId) {
+            const target = orders.find(o => o.id === orderId);
+            orders = orders.filter(o => o.id !== orderId);
+            saveOrdersAndSync();
+
+            if (target && target.userKey) {
+                let userOrders = JSON.parse(localStorage.getItem(`userOrders_${target.userKey}`)) || [];
+                userOrders = userOrders.filter(o => o.id !== orderId);
+                localStorage.setItem(`userOrders_${target.userKey}`, JSON.stringify(userOrders));
+            }
+
+            renderDashboard();
+            showToast(`Order ${orderId} removed.`, 'info');
+        }
+
+        function filterOrders() {
+            const query = document.getElementById('search-orders-input').value.toLowerCase();
+            const filtered = orders.filter(o => {
+                const id = (o.id || '').toLowerCase();
+                const cust = (o.userName || (o.shippingInfo ? o.shippingInfo.fullName : '')).toLowerCase();
+                const status = (o.status || '').toLowerCase();
+                return id.includes(query) || cust.includes(query) || status.includes(query);
+            });
+            renderOrdersTable(filtered);
+        }
+
+        function refreshData() {
+            const icon = document.getElementById('refresh-icon');
+            icon.classList.add('fa-spin');
+            
+            orders = loadOrders();
+
+            setTimeout(() => {
+                icon.classList.remove('fa-spin');
+                renderDashboard();
+                showToast('Dashboard synchronized.', 'success');
+            }, 400);
+        }
+
+
+        // --- MODAL & TOAST HANDLERS ---
+        function openItemsModal(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            let subtotal = 0;
+            const itemsArray = Array.isArray(order.items) ? order.items : [];
+            itemsArray.forEach(i => { subtotal += (i.price || 0) * (i.qty || 1); });
+            const totalAmt = Number(order.totalAmount) || Number(order.amount) || (subtotal * 1.12 + (order.shippingFee || 150));
+            const custName = order.userName || (order.shippingInfo ? order.shippingInfo.fullName : 'Guest');
+
+            document.getElementById('modal-order-id').innerText = order.id;
+            document.getElementById('modal-customer-info').innerText = `Customer: ${custName} | Date: ${order.date || 'N/A'}`;
+            document.getElementById('modal-total-amount').innerText = '₱' + totalAmt.toLocaleString('en-US', {minimumFractionDigits: 2});
+
+            const itemsListContainer = document.getElementById('modal-items-list');
+
+            if (itemsArray.length > 0) {
+                itemsListContainer.innerHTML = itemsArray.map(item => `
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <span class="font-semibold text-white">${item.productName || item.title || item.name || 'Aurex Product'}</span>
+                            <span class="text-slate-500 ml-2">x${item.qty || 1}</span>
+                        </div>
+                        <span class="text-slate-300">₱${(((item.price || 0) * (item.qty || 1))).toLocaleString('en-US', {minimumFractionDigits: 2})}</span>
+                    </div>
+                `).join('');
+            } else {
+                itemsListContainer.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span class="text-white">Aurex Prime Item</span>
+                        <span class="text-slate-300">₱${totalAmt.toLocaleString('en-US', {minimumFractionDigits: 2})}</span>
+                    </div>
+                `;
+            }
+
+            document.getElementById('items-modal').classList.remove('hidden');
+        }
+
+        function closeItemsModal() {
+            document.getElementById('items-modal').classList.add('hidden');
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMessage.innerText = message;
+            if (type === 'success') {
+                toastIcon.className = 'fa-solid fa-circle-check text-emerald-400 text-lg';
+            } else if (type === 'error') {
+                toastIcon.className = 'fa-solid fa-circle-exclamation text-red-400 text-lg';
+            } else {
+                toastIcon.className = 'fa-solid fa-circle-info text-cyan-400 text-lg';
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="view-mode.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aurex Prime | System Units & PC Cases Showcase</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+/* ==========================================================================
+   1. THEME & GLOBAL STYLES (Aurex Prime Theme)
+   ========================================================================== */
+:root {
+  --bg-color: #0a0f1d;
+  --card-bg: #121929;
+  --input-bg: #162035;
+  --accent-blue: #00d2ff;
+  --text-main: #ffffff;
+  --text-muted: #8e9bb0;
+  --border-color: #1e2a42;
+  --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --radius: 12px;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  font-family: var(--font-primary);
+  line-height: 1.5;
+  overflow-y: scroll;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+/* ==========================================================================
+   2. NAVBAR
+   ========================================================================== */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.2rem 4%;
+  background: rgba(10, 15, 29, 0.95);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-icon {
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(135deg, #00d2ff, #0055ff);
+  clip-path: polygon(25% 0%, 100% 0%, 75% 100%, 0% 100%);
+}
+
+.logo-text h2 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.logo-text small {
+  color: #3b82f6;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  display: block;
+  margin-top: -2px;
+  text-transform: uppercase;
+}
+
+.nav-links {
+  display: flex;
+  gap: 2.2rem;
+  list-style: none;
+}
+
+.nav-links a {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: var(--transition);
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+  color: var(--text-main);
+}
+
+.cart-btn {
+  background: var(--input-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.cart-btn:hover {
+  border-color: var(--accent-blue);
+}
+
+.cart-badge {
+  background-color: #2563eb;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.75rem;
+  padding: 2px 7px;
+  border-radius: 12px;
+}
+
+/* ==========================================================================
+   3. HERO BANNER & HEADING
+   ========================================================================== */
+.showcase-header {
+  text-align: center;
+  padding: 3rem 1rem 2rem 1rem;
+}
+
+.showcase-title {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.showcase-subtitle {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+/* ==========================================================================
+   4. PRODUCT GRID WITH BOTTOM DESCRIPTION
+   ========================================================================== */
+.product-feed-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 2rem;
+  padding-bottom: 5rem;
+}
+
+.product-card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: var(--transition);
+}
+
+.product-card:hover {
+  transform: translateY(-8px);
+  border-color: var(--accent-blue);
+  box-shadow: 0 12px 30px rgba(0, 210, 255, 0.15);
+}
+
+.product-image-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.product-image-container img {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  transition: var(--transition);
+  filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5));
+}
+
+.product-card:hover .product-image-container img {
+  transform: scale(1.05);
+}
+
+.product-content {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex-grow: 1;
+  justify-content: space-between;
+}
+
+.product-header-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.product-header-info h3 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.product-header-info .price {
+  color: var(--accent-blue);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.product-description {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.btn-action {
+  width: 100%;
+  background: var(--input-bg);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-color);
+  color: #fff;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  text-align: center;
+  margin-top: 0.5rem;
+}
+
+.btn-action:hover {
+  background: var(--accent-blue);
+  color: #000;
+  border-color: var(--accent-blue);
+}
+
+/* ==========================================================================
+   5. MODAL (CART)
+   ========================================================================== */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(5px);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+}
+
+.modal-content {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  width: 90%;
+  max-width: 550px;
+  padding: 2rem;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.cart-items-list {
+  max-height: 250px;
+  overflow-y: auto;
+  margin-bottom: 1.5rem;
+}
+
+.cart-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.cart-item-title {
+  font-size: 0.85rem;
+  max-width: 250px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cart-item-price {
+  font-size: 0.85rem;
+  color: var(--accent-blue);
+  font-weight: 600;
+}
+
+.cart-total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.2rem;
+  font-weight: 800;
+  border-top: 1px solid var(--border-color);
+  padding-top: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.checkout-actions {
+  display: flex;
+  gap: 1rem;
+  width: 100%;
+}
+
+.btn-checkout {
+  flex: 1;
+  background: linear-gradient(135deg, #00d2ff, #0055ff);
+  color: #fff;
+  border: none;
+  padding: 0.75rem;
+  border-radius: 6px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-checkout:hover {
+  opacity: 0.9;
+}
+
+.btn-clear {
+  background: var(--input-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  padding: 0.75rem;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-clear:hover {
+  color: #fff;
+  border-color: #ef4444;
+}
+/* ==========================================================================
+   6. FOOTER
+   ========================================================================== */
+footer {
+  background-color: var(--card-bg);
+  border-top: 1px solid var(--border-color);
+  padding: 3rem 2rem 1.5rem;
+  margin-top: 4rem;
+}
+
+.footer-content {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 2rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.footer-brand {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: var(--text-main);
+}
+
+.footer-contact p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 0.4rem;
+}
+
+.footer-bottom {
+  max-width: 1400px;
+  margin: 1.5rem auto 0;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+    </style>
+  <script src="header.js"></script>
+<style id="aurex-logo-css">
+.logo-container .site-logo{display:flex;align-items:center;text-decoration:none;line-height:0}
+.logo-container .site-logo img{height:60px;width:auto;max-width:100%;display:block;object-fit:contain}
+@media (max-width:720px){.logo-container .site-logo img{height:46px}}
+</style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="navbar">
+        <div class="logo-container"><a href="index.html" class="site-logo"><img src="aurex-logo.png" alt="Aurex Prime - PC Parts &amp; Accessories"></a></div>
+        <nav> 
+            <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="product.html">Products</a></li>
+          <li><a href="about-us.html">About Us</a></li>
+          <li><a href="checkout.html">Checkout</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="track.html">My Orders</a></li>
+            </ul>
+        </nav>
+        <button class="cart-btn" id="cartModalBtn" aria-label="View Cart">
+            <span>🛒</span>
+            <span id="cartCount" class="cart-badge">0</span>
+        </button>
+    </header>
+
+    <main class="container">
+        <!-- Showcase Title -->
+        <section class="showcase-header">
+            <h1 class="showcase-title">System Units & Cases Showcase</h1>
+            <p class="showcase-subtitle">Tempered Glass Chassis • Optimized Airflow Towers</p>
+        </section>
+
+        <!-- Product Grid with Bottom Description -->
+        <section class="product-feed-grid">
+
+            <!-- Item 1 -->
+            <div class="product-card">
+                <div class="product-image-container">
+                    <img src="CASE1.jpg" alt="McLaren Senna Themed Open-Frame Case">
+                </div>
+                <div class="product-content">
+                    <div>
+                        <div class="product-header-info">
+                            <h3>McLaren Senna Themed Open-Frame Case</h3>
+                            <p class="price">₱4,500.00</p>
+                        </div>
+                        <p class="product-description">Open-frame showcase chassis with a tinted side panel and McLaren Senna-inspired orange and blue styling, ready for a custom liquid-cooled build.</p>
+                    </div>
+                    <button class="btn-action add-to-cart-btn" data-name="McLaren Senna Themed Open-Frame Case" data-price="4500">+ Cart</button>
+                </div>
+            </div>
+
+            <!-- Item 2 -->
+            <div class="product-card">
+                <div class="product-image-container">
+                    <img src="CASE2.jpg" alt="ROG Red Edition Open-Frame Case">
+                </div>
+                <div class="product-content">
+                    <div>
+                        <div class="product-header-info">
+                            <h3>ROG Red Edition Open-Frame Case</h3>
+                            <p class="price">₱3,850.00</p>
+                        </div>
+                        <p class="product-description">Angular open-frame chassis in red and black with a glowing red fan, built to show off your hardware.</p>
+                    </div>
+                    <button class="btn-action add-to-cart-btn" data-name="ROG Red Edition Open-Frame Case" data-price="3850">+ Cart</button>
+                </div>
+            </div>
+
+            <!-- Item 3 -->
+            <div class="product-card">
+                <div class="product-image-container">
+                    <img src="CASE3.jpg" alt="Scuderia Ferrari Themed Open-Frame Case">
+                </div>
+                <div class="product-content">
+                    <div>
+                        <div class="product-header-info">
+                            <h3>Scuderia Ferrari Themed Open-Frame Case</h3>
+                            <p class="price">₱6,200.00</p>
+                        </div>
+                        <p class="product-description">Red open-frame showcase chassis with Scuderia Ferrari styling, transparent panels and a gauge-equipped liquid-cooling loop.</p>
+                    </div>
+                    <button class="btn-action add-to-cart-btn" data-name="Scuderia Ferrari Themed Open-Frame Case" data-price="6200">+ Cart</button>
+                </div>
+            </div>
+
+            <!-- Item 4 -->
+            <div class="product-card">
+                <div class="product-image-container">
+                    <img src="CASE4.jpg" alt="BlackZen Skull Open-Frame Case">
+                </div>
+                <div class="product-content">
+                    <div>
+                        <div class="product-header-info">
+                            <h3>BlackZen Skull Open-Frame Case</h3>
+                            <p class="price">₱3,500.00</p>
+                        </div>
+                        <p class="product-description">Matte black open-frame chassis with angular panels and a skull emblem for an aggressive, standout look.</p>
+                    </div>
+                    <button class="btn-action add-to-cart-btn" data-name="BlackZen Skull Open-Frame Case" data-price="3500">+ Cart</button>
+                </div>
+            </div>
+
+            <!-- Item 5 -->
+            <div class="product-card">
+                <div class="product-image-container">
+                    <img src="CASE5.jpg" alt="Purple Liquid-Cooled Open-Frame Case">
+                </div>
+                <div class="product-content">
+                    <div>
+                        <div class="product-header-info">
+                            <h3>Purple Liquid-Cooled Open-Frame Case</h3>
+                            <p class="price">₱7,500.00</p>
+                        </div>
+                        <p class="product-description">Open-frame chassis showcasing purple custom liquid-cooling tubing with a clean, exposed component layout.</p>
+                    </div>
+                    <button class="btn-action add-to-cart-btn" data-name="Purple Liquid-Cooled Open-Frame Case" data-price="7500">+ Cart</button>
+                </div>
+            </div>
+
+            <!-- Item 6 -->
+            <div class="product-card">
+                <div class="product-image-container">
+                    <img src="CASE6.jpg" alt="MSI RGB Water-Cooled Open-Frame Case">
+                </div>
+                <div class="product-content">
+                    <div>
+                        <div class="product-header-info">
+                            <h3>MSI RGB Water-Cooled Open-Frame Case</h3>
+                            <p class="price">₱9,800.00</p>
+                        </div>
+                        <p class="product-description">Open-frame showcase chassis with MSI styling, rainbow RGB water block and a custom liquid-cooling loop.</p>
+                    </div>
+                    <button class="btn-action add-to-cart-btn" data-name="MSI RGB Water-Cooled Open-Frame Case" data-price="9800">+ Cart</button>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Cart / Checkout Modal -->
+    <div class="modal-overlay" id="cartModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Your Shopping Cart</h2>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <div class="cart-items-list" id="cartItemsContainer">
+                <!-- Cart items render dynamically -->
+            </div>
+            <div class="cart-total">
+                <span>Total:</span>
+                <span id="cartTotalPrice">₱0.00</span>
+            </div>
+            <div class="checkout-actions">
+                <button class="btn-clear" id="clearCartBtn">Clear</button>
+                <button class="btn-checkout" id="processCheckoutBtn">Proceed to Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer id="contact">
+        <div class="footer-content">
+            <div class="footer-brand">AUREX PRIME</div>
+            <div class="footer-contact">
+                <p>Email: aurexprime@gmail.com</p>
+                <p>Phone: +63 912 345 6789</p>
+                <p>Quezon City, Philippines</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Aurex Prime. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Cart Functionality JavaScript -->
+    <script src="website.js"></script>
+<script src="chat-support.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="view-mode.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aurex Prime | Secure Checkout</title>
+  
+  <style>
+    :root {
+      --bg-dark: #050811;
+      --bg-card: rgba(15, 23, 42, 0.85);
+      --accent: #00d2ff;
+      --accent-hover: #00b4d8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --radius: 12px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Header & Navigation */
+    header {
+      background-color: var(--bg-card);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-text h2 {
+      font-size: 1.25rem;
+      letter-spacing: 1px;
+      color: var(--text-main);
+      line-height: 1;
+    }
+
+    .logo-text span {
+      font-size: 0.75rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    nav a {
+      font-weight: 500;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      transition: color 0.2s;
+    }
+
+    nav a:hover, nav a.active {
+      color: var(--accent);
+    }
+
+    /* Main Checkout Layout */
+    .checkout-container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1.5rem 4rem;
+    }
+
+    .checkout-title-section {
+      margin-bottom: 2rem;
+      border-left: 4px solid var(--accent);
+      padding-left: 0.75rem;
+    }
+
+    .checkout-title-section h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .checkout-grid {
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 950px) {
+      .checkout-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .checkout-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+      backdrop-filter: blur(14px);
+    }
+
+    .checkout-card h3 {
+      font-size: 1.15rem;
+      color: var(--text-main);
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 600px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .input-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .input-group label {
+      display: block;
+      margin-bottom: 0.4rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .input-group input, 
+    .input-group select, 
+    .input-group textarea {
+      width: 100%;
+      background-color: rgba(10, 15, 29, 0.85);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.8rem 1rem;
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-group input:focus, 
+    .input-group select:focus, 
+    .input-group textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 210, 255, 0.2);
+    }
+
+    /* Payment Options Style */
+    .payment-options-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    @media(max-width: 600px) { .payment-options-grid { grid-template-columns: 1fr; } }
+
+    .payment-option {
+      background-color: rgba(10, 15, 29, 0.85);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .payment-option:hover { border-color: var(--accent); }
+    .payment-option.active { border-color: var(--accent); background-color: rgba(0, 210, 255, 0.08); color: var(--accent); }
+
+    .conditional-fields {
+      display: none;
+      background: rgba(0,0,0,0.2);
+      padding: 1.25rem;
+      border-radius: 8px;
+      margin-top: 1rem;
+      border: 1px dashed var(--border-color);
+    }
+
+    /* E-Wallet Selection Options */
+    .ewallet-selector {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .ewallet-type-btn {
+      flex: 1;
+      padding: 0.75rem;
+      background: rgba(10, 15, 29, 0.85);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .ewallet-type-btn.active {
+      border-color: var(--accent);
+      background: rgba(0, 210, 255, 0.15);
+      color: var(--accent);
+    }
+
+    /* Pop-up Modal Styles */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(5px);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.25s ease;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .modal-box {
+      background-color: #0f172a;
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      width: 90%;
+      max-width: 600px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .modal-header h3 { color: var(--text-main); font-size: 1.2rem; margin: 0; border: none; padding: 0; }
+    .close-modal-btn { background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; }
+    .close-modal-btn:hover { color: var(--text-main); }
+    .modal-body {
+      padding: 1.5rem;
+      overflow-y: auto;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+    .modal-body p { margin-bottom: 1rem; }
+    
+    .modal-checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-color);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .modal-checkbox-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .modal-footer {
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+    }
+    .btn-modal-agree {
+      background: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
+      color: #0f172a;
+      border: none;
+      padding: 0.6rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-modal-agree:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .modal-body { flex: 1; min-height: 0; }
+    .modal-agree-area { padding: 1rem 1.5rem 0.5rem; border-top: 1px solid var(--border-color); }
+    .scroll-hint { font-size: 0.8rem; color: #fbbf24; margin-bottom: 0.6rem; }
+    .scroll-hint.done { color: #4ade80; }
+    .modal-agree-area .modal-checkbox-row { margin: 0; padding: 0; border: none; }
+    .modal-checkbox-row.disabled { opacity: 0.4; cursor: not-allowed; }
+    .modal-checkbox-row.disabled input { cursor: not-allowed; }
+    .terms-note { background: rgba(0,210,255,0.08); border: 1px solid rgba(0,210,255,0.3); border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1rem; color: var(--text-main); }
+
+    /* Order Summary Column */
+    .summary-card {
+      position: sticky;
+      top: 100px;
+    }
+
+    .summary-card h2 {
+      font-size: 1.35rem;
+      color: var(--text-main);
+      margin-bottom: 1.25rem;
+    }
+
+    .summary-items-list {
+      max-height: 220px;
+      overflow-y: auto;
+      margin-bottom: 1rem;
+      padding-right: 0.25rem;
+    }
+
+    .summary-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.9rem;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .summary-line.total {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+      border-top: 1px solid var(--border-color);
+      padding-top: 1rem;
+      margin-top: 1rem;
+    }
+
+    .summary-line.total span:last-child {
+      color: var(--accent);
+    }
+
+    .btn-place-order {
+      width: 100%;
+      padding: 0.95rem;
+      background: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
+      border: none;
+      border-radius: var(--radius);
+      color: #0f172a;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      margin-top: 0.5rem;
+    }
+
+    .btn-place-order:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+
+    footer {
+      background-color: var(--bg-card);
+      border-top: 1px solid var(--border-color);
+      padding: 3rem 1.5rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 4rem;
+    }
+  
+    /* Account verification gate */
+    .verify-gate { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1rem; margin:0 0 1.25rem; padding:.9rem 1.1rem;
+      border:1px solid rgba(251,191,36,.55); background:rgba(251,191,36,.09); color:var(--text-main); border-radius:var(--radius); }
+    .verify-gate[hidden] { display:none; }
+    .verify-gate strong { color:#fbbf24; }
+    .verify-gate span { color:var(--text-muted); font-size:.92rem; flex:1 1 260px; }
+    .verify-gate a { background:var(--accent); color:#04111a; font-weight:700; padding:.5rem 1rem; border-radius:10px; text-decoration:none; }
+    .verify-ok { display:inline-flex; align-items:center; gap:.4rem; margin-top:.4rem; font-size:.85rem; color:#4ade80; }
+  </style>
+  <script src="header.js"></script>
+  <script src="order-rules.js"></script>
+<style id="aurex-logo-css">
+.logo-container .site-logo{display:flex;align-items:center;text-decoration:none;line-height:0}
+.logo-container .site-logo img{height:60px;width:auto;max-width:100%;display:block;object-fit:contain}
+@media (max-width:720px){.logo-container .site-logo img{height:46px}}
+</style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="header-container">
+      <div class="logo-container"><a href="index.html" class="site-logo"><img src="aurex-logo.png" alt="Aurex Prime - PC Parts &amp; Accessories"></a></div>
+
+      <nav> 
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="product.html">Products</a></li>
+          
+          <li><a href="checkout.html" class="active">Checkout</a></li>
+          <li><a href="track.html">My Orders</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="checkout-container">
+    <div class="checkout-title-section">
+      <h1>Complete Your Order</h1>
+      <div class="verify-ok" id="verifyOk" hidden>&#10003; Account verified</div>
+    </div>
+
+    <div class="verify-gate" id="verifyGate" role="alert" hidden>
+      <strong>Verify your account to place an order</strong>
+      <span id="verifyGateText"></span>
+      <a href="profile.html#verify">Verify now</a>
+    </div>
+
+    <div class="checkout-grid">
+      <!-- Left Column: Forms & Payment -->
+      <div>
+        <form id="checkoutForm">
+          <div class="checkout-card">
+            <h3>1. Contact Information</h3>
+            <div class="form-row">
+              <div class="input-group">
+                <label for="gmailAddress">Gmail Address *</label>
+                <input type="email" id="gmailAddress" required placeholder="example@gmail.com">
+              </div>
+              <div class="input-group">
+                <label for="phoneNumber">Phone Number *</label>
+                <input type="tel" id="phoneNumber" required placeholder="09123456789">
+              </div>
+            </div>
+          </div>
+
+          <div class="checkout-card">
+            <h3>2. Shipping Address &amp; Location (Philippines)</h3>
+            <div class="form-row">
+              <div class="input-group">
+                <label for="firstName">First Name *</label>
+                <input type="text" id="firstName" required placeholder="First name">
+              </div>
+              <div class="input-group">
+                <label for="lastName">Last Name *</label>
+                <input type="text" id="lastName" required placeholder="Last name">
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="streetAddress">Street Address *</label>
+              <textarea id="streetAddress" rows="2" required placeholder="House/Unit No., Street Name, Barangay"></textarea>
+            </div>
+
+            <div class="input-group">
+              <label for="shippingArea">Shipping Area &amp; Fee *</label>
+              <select id="shippingArea">
+                <option value="150" selected>Quezon City (₱150.00)</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="input-group">
+                <label for="cityMunicipality">City / Municipality *</label>
+                <input type="text" id="cityMunicipality" required value="Quezon City" readonly>
+              </div>
+              <div class="input-group">
+                <label for="province">Province *</label>
+                <input type="text" id="province" required value="Metro Manila">
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="postalCode">Zip / Postal Code *</label>
+              <input type="text" id="postalCode" required placeholder="1100">
+            </div>
+          </div>
+
+          <div class="checkout-card">
+            <h3>3. Payment Method</h3>
+            <div class="payment-options-grid">
+              <div class="payment-option active" id="optionCod" onclick="selectPayment('cod')">
+                <span>💵</span> Cash on Delivery (COD)
+              </div>
+              <div class="payment-option" id="optionEwallet" onclick="selectPayment('ewallet')">
+                <span>📱</span> GCash / Maya
+              </div>
+              <div class="payment-option" id="optionCard" onclick="selectPayment('card')">
+                <span>💳</span> Credit / Debit Card
+              </div>
+            </div>
+
+            <!-- E-Wallet Details Box -->
+            <div class="conditional-fields" id="ewalletFields">
+              <div class="ewallet-selector">
+                <div class="ewallet-type-btn active" id="typeGcash" onclick="switchEwalletProvider('GCash')">
+                  💙 GCash
+                </div>
+                <div class="ewallet-type-btn" id="typeMaya" onclick="switchEwalletProvider('Maya')">
+                  💚 Maya
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="input-group">
+                  <label for="ewalletNumber">E-Wallet Mobile Number *</label>
+                  <input type="text" id="ewalletNumber" placeholder="e.g. 09123456789">
+                </div>
+                <div class="input-group">
+                  <label for="ewalletName">E-Wallet Account Name *</label>
+                  <input type="text" id="ewalletName" placeholder="e.g. Juan Dela Cruz">
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Details Box -->
+            <div class="conditional-fields" id="cardFields">
+              <div class="input-group">
+                <label for="cardNumber">Card Number *</label>
+                <input type="text" id="cardNumber" placeholder="XXXX XXXX XXXX XXXX" maxlength="19">
+              </div>
+              <div class="form-row" style="margin-bottom:0;">
+                <div class="input-group" style="margin-bottom:0;">
+                  <label for="cardExpiry">Expiry Date (MM/YY) *</label>
+                  <input type="text" id="cardExpiry" placeholder="MM/YY" maxlength="5">
+                </div>
+                <div class="input-group" style="margin-bottom:0;">
+                  <label for="cardCvc">CVV / CVC *</label>
+                  <input type="password" id="cardCvc" placeholder="123" maxlength="4">
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right Column: Order Summary -->
+      <div>
+        <div class="summary-card checkout-card">
+          <h2>Order Summary</h2>
+          <div class="summary-items-list" id="summaryItemsList">
+            <!-- Cart items injected here -->
+          </div>
+
+          <div class="summary-line">
+            <span>Subtotal</span>
+            <span id="summarySubtotal">₱0.00</span>
+          </div>
+          <div class="summary-line">
+            <span>VAT (PH Standard 12%)</span>
+            <span id="summaryVat">₱0.00</span>
+          </div>
+          <div class="summary-line">
+            <span>Shipping Fee</span>
+            <span id="summaryShipping">₱150.00</span>
+          </div>
+          
+          <div class="summary-line total">
+            <span>Total Amount</span>
+            <span id="summaryGrandTotal">₱0.00</span>
+          </div>
+
+          <button type="button" class="btn-place-order" id="placeOrderBtn">Place Order</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- TERMS & REGULATIONS POP-UP MODAL -->
+  <div class="modal-overlay" id="termsModalOverlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Aurex Prime Terms &amp; Regulations</h3>
+        <button class="close-modal-btn" id="closeTermsModalBtn">&times;</button>
+      </div>
+      <div class="modal-body" id="termsScroll">
+        <div class="terms-note"><strong>Please read everything below.</strong> Scroll to the bottom to unlock the confirmation checkbox.</div>
+
+        <p><strong>1. Order Verification &amp; Approval:</strong> Every order is checked automatically (contact details, address and items). Orders that pass are confirmed automatically 30 minutes after they are placed; if those 30 minutes end outside our shop hours (6:00 AM to 10:00 PM), the order is confirmed at 6:00 AM. Orders that fail the check stay in "To Ship (Needs Manual Review)" until the Aurex Prime team verifies them.</p>
+        <p><strong>2. Cancellation Policy:</strong> You may request cancellation within 30 minutes after you place your order. Requests are subject to seller approval. After those 30 minutes your order is confirmed automatically and processed, and it can no longer be cancelled.</p>
+        <p><strong>3. Shipping &amp; Delivery (NCR):</strong> Delivery within Metro Manila takes about 1-2 business days after admin confirmation. Please make sure someone is available to receive and inspect the package.</p>
+        <p><strong>4. Product Warranty:</strong> All items are covered by the manufacturer's or supplier's warranty. Warranty length depends on the product (typically 1 to 3 years for PC components) and starts on the delivery date. Keep your order ID, official receipt, original box, and accessories for any warranty claim.</p>
+        <p><strong>5. Warranty Exclusions:</strong> Warranty does not cover physical damage, liquid damage, burn marks, overclocking or overvolting damage, improper installation, removed or tampered warranty seals/serial numbers, unauthorized repairs, or normal wear and tear.</p>
+        <p><strong>6. 7-Day Replacement Policy:</strong> If an item arrives defective, dead on arrival (DOA), damaged, or incorrect, you may request a replacement within <strong>7 days of delivery</strong>. To qualify:</p>
+        <p style="padding-left:1rem;">&bull; Report the issue to aurexprime@gmail.com with your order ID within 7 days of delivery.<br>
+        &bull; Provide a clear, <strong>uninterrupted unboxing video</strong> showing the sealed package being opened, plus photos of the defect.<br>
+        &bull; The item must be unused (aside from testing the defect), with its original box, accessories, and packaging.<br>
+        &bull; Replacement is subject to stock and inspection by our team. If no replacement is available, a refund or store credit may be offered.</p>
+        <p><strong>7. Non-Returnable Cases:</strong> Change of mind, incompatibility caused by not checking specifications, and items without proof of defect are not eligible for replacement.</p>
+        <p><strong>8. Payment:</strong> COD orders must be paid in full upon delivery. For GCash/Maya and card payments, the details you provide must be accurate. Orders with failed or invalid payment may be cancelled.</p>
+        <p><strong>9. Privacy &amp; Data Security:</strong> Your contact details and address are used only for delivery, order tracking, and account security, and are handled under standard data privacy practices.</p>
+        <p style="margin-bottom:0;"><em>By confirming, you acknowledge the warranty terms and the 7-day replacement policy above.</em></p>
+      </div>
+      <div class="modal-agree-area">
+        <div class="scroll-hint" id="scrollHint">&#8595; Scroll down to read all terms first</div>
+        <label class="modal-checkbox-row disabled" id="agreeRow">
+          <input type="checkbox" id="modalAgreeCheck" disabled>
+          <span>I have read and agree to the Terms &amp; Regulations, Warranty, 7-Day Replacement Policy, and Privacy Policy of Aurex Prime.</span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-modal-agree" id="agreeTermsBtn" disabled>Confirm Order</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <h3>AUREX PRIME</h3>
+    <p>Email: aurexprime@gmail.com | Phone: +63 912 345 6789</p>
+    <p>Secure SSL Encrypted Checkout</p>
+  </footer>
+
+  <script>
+    let selectedEwalletProvider = 'GCash';
+
+    function esc(v) {
+      return String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function getPaymentMethod() {
+      if (document.getElementById('optionEwallet').classList.contains('active')) return selectedEwalletProvider;
+      if (document.getElementById('optionCard').classList.contains('active')) return 'Credit / Debit Card';
+      return 'Cash on Delivery';
+    }
+
+    function selectPayment(type) {
+      document.querySelectorAll('.payment-option').forEach(el => el.classList.remove('active'));
+      document.getElementById('ewalletFields').style.display = 'none';
+      document.getElementById('cardFields').style.display = 'none';
+
+      if (type === 'cod') {
+        document.getElementById('optionCod').classList.add('active');
+      } else if (type === 'ewallet') {
+        document.getElementById('optionEwallet').classList.add('active');
+        document.getElementById('ewalletFields').style.display = 'block';
+      } else if (type === 'card') {
+        document.getElementById('optionCard').classList.add('active');
+        document.getElementById('cardFields').style.display = 'block';
+      }
+    }
+
+    function switchEwalletProvider(provider) {
+      selectedEwalletProvider = provider;
+      document.getElementById('typeGcash').classList.remove('active');
+      document.getElementById('typeMaya').classList.remove('active');
+
+      if (provider === 'GCash') {
+        document.getElementById('typeGcash').classList.add('active');
+      } else {
+        document.getElementById('typeMaya').classList.add('active');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const termsModalOverlay = document.getElementById('termsModalOverlay');
+      const closeTermsModalBtn = document.getElementById('closeTermsModalBtn');
+      const agreeTermsBtn = document.getElementById('agreeTermsBtn');
+      const modalAgreeCheck = document.getElementById('modalAgreeCheck');
+
+      const termsScroll = document.getElementById('termsScroll');
+      const scrollHint = document.getElementById('scrollHint');
+      const agreeRow = document.getElementById('agreeRow');
+
+      function unlockAgree() {
+        modalAgreeCheck.disabled = false;
+        agreeRow.classList.remove('disabled');
+        scrollHint.textContent = '\u2713 Thanks for reading. You can now tick the box below.';
+        scrollHint.classList.add('done');
+      }
+
+      function checkScrolled() {
+        if (termsScroll.scrollTop + termsScroll.clientHeight >= termsScroll.scrollHeight - 8) unlockAgree();
+      }
+
+      function openModal() {
+        if (!termsModalOverlay) return;
+        modalAgreeCheck.checked = false;
+        modalAgreeCheck.disabled = true;
+        agreeTermsBtn.disabled = true;
+        agreeRow.classList.add('disabled');
+        scrollHint.textContent = '\u2193 Scroll down to read all terms first';
+        scrollHint.classList.remove('done');
+        termsScroll.scrollTop = 0;
+        termsModalOverlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        setTimeout(checkScrolled, 100);
+      }
+
+      function closeModal() {
+        if (termsModalOverlay) termsModalOverlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      termsScroll.addEventListener('scroll', checkScrolled);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+      if (closeTermsModalBtn) closeTermsModalBtn.addEventListener('click', closeModal);
+
+      if (modalAgreeCheck && agreeTermsBtn) {
+        modalAgreeCheck.addEventListener('change', () => {
+          agreeTermsBtn.disabled = !modalAgreeCheck.checked;
+        });
+      }
+
+      if (termsModalOverlay) {
+        termsModalOverlay.addEventListener('click', (e) => {
+          if (e.target === termsModalOverlay) closeModal();
+        });
+      }
+
+      const currentUser = (localStorage.getItem('aurex_logged_in_user') || '').toLowerCase().trim();
+      
+      if (!currentUser || currentUser === 'guest') {
+          window.location.replace('index.html?signin=1&next=checkout.html');
+          return;
+      }
+
+      const ordersStorageKey = `userOrders_${currentUser}`;
+
+      /* Pre-fill the form from the saved account profile */
+      try {
+        const p = JSON.parse(localStorage.getItem('aurex_profile_' + currentUser)) || {};
+        const fill = (id, v) => { const el = document.getElementById(id); if (el && v && !el.value) el.value = v; };
+        const parts = (p.fullName || '').trim().split(/\s+/).filter(Boolean);
+        fill('gmailAddress', p.email); fill('phoneNumber', p.phone);
+        fill('firstName', parts.length > 1 ? parts.slice(0, -1).join(' ') : parts[0]);
+        fill('lastName', parts.length > 1 ? parts[parts.length - 1] : '');
+        fill('streetAddress', p.address);
+      } catch (e) {}
+
+      /* Verification gate: an order needs a verified email + mobile number, and the order must use those same details */
+      const profNow = () => { try { return JSON.parse(localStorage.getItem('aurex_profile_' + currentUser)) || {}; } catch (e) { return {}; } };
+      const normPh = v => { v = String(v || '').replace(/[\s-]/g, ''); return v.startsWith('+63') ? '0' + v.slice(3) : v; };
+      function verifyStatus() {
+        const p = profNow(), missing = [];
+        if (!p.emailVerified) missing.push('email');
+        if (!p.phoneVerified) missing.push('mobile number');
+        if (missing.length) return { ok: false, msg: 'Verify your ' + missing.join(' and ') + ' in My Account before you check out.' };
+        const em = (document.getElementById('gmailAddress').value || '').trim().toLowerCase();
+        const ph = normPh(document.getElementById('phoneNumber').value);
+        if (em !== String(p.email || '').toLowerCase() || ph !== normPh(p.phone))
+          return { ok: false, msg: 'The email or mobile number on this order is not your verified one. Use your verified details, or update and re-verify them in My Account.' };
+        return { ok: true };
+      }
+      function refreshGate() {
+        const st = verifyStatus(), gate = document.getElementById('verifyGate'), ok = document.getElementById('verifyOk');
+        document.getElementById('verifyGateText').textContent = st.msg || '';
+        gate.hidden = st.ok; ok.hidden = !st.ok;
+        return st.ok;
+      }
+      ['gmailAddress', 'phoneNumber'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('input', refreshGate); });
+      window.addEventListener('pageshow', refreshGate);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshGate(); });
+      refreshGate();
+
+      function getActiveCart() {
+          try {
+              let cart = JSON.parse(localStorage.getItem('aurex_cart')) || 
+                         JSON.parse(localStorage.getItem('cartItems')) || 
+                         JSON.parse(localStorage.getItem('aurexCart')) || 
+                         JSON.parse(localStorage.getItem('cart')) || [];
+              
+              return cart.map(item => ({
+                  ...item,
+                  qty: item.qty || item.quantity || 1,
+                  price: parseFloat(item.price) || 0,
+                  title: item.title || item.name || "PC Component",
+                  variant: item.variant || "Standard Edition"
+              }));
+          } catch (e) {
+              return [];
+          }
+      }
+
+      let cart = getActiveCart();
+
+      const summaryItemsList = document.getElementById('summaryItemsList');
+      const summarySubtotal = document.getElementById('summarySubtotal');
+      const summaryVat = document.getElementById('summaryVat');
+      const summaryShipping = document.getElementById('summaryShipping');
+      const summaryGrandTotal = document.getElementById('summaryGrandTotal');
+      const shippingAreaSelect = document.getElementById('shippingArea');
+      const placeOrderBtn = document.getElementById('placeOrderBtn');
+
+      function calculateTotals() {
+        if (!summaryItemsList) return;
+        summaryItemsList.innerHTML = '';
+        cart = getActiveCart();
+
+        if (cart.length === 0) {
+          summaryItemsList.innerHTML = '<p style="color:var(--text-muted); text-align:center; padding: 1rem 0;">Your cart is empty. <a href="product.html" style="color:var(--accent);">Browse products</a></p>';
+          summarySubtotal.textContent = '₱0.00';
+          summaryVat.textContent = '₱0.00';
+          summaryGrandTotal.textContent = '₱0.00';
+          return;
+        }
+
+        let subtotal = 0;
+        cart.forEach((item) => {
+          const itemTotal = item.price * (item.qty || 1);
+          subtotal += itemTotal;
+          summaryItemsList.innerHTML += `
+            <div class="summary-item-row">
+              <div>
+                <strong>${esc(item.title || item.name)}</strong>
+                <div style="font-size:0.75rem; color:var(--text-muted);">Qty: ${item.qty || 1} | ${esc(item.variant)}</div>
+              </div>
+              <div style="color:var(--accent); font-weight:600;">₱${itemTotal.toLocaleString('en-US', {minimumFractionDigits: 2})}</div>
+            </div>
+          `;
+        });
+
+        const vat = subtotal * 0.12;
+        const shippingFee = parseFloat(shippingAreaSelect.value) || 150.00;
+        const grandTotal = subtotal + vat + shippingFee;
+
+        summarySubtotal.textContent = `₱${subtotal.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+        summaryVat.textContent = `₱${vat.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+        summaryShipping.textContent = `₱${shippingFee.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+        summaryGrandTotal.textContent = `₱${grandTotal.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+      }
+
+      if (shippingAreaSelect) {
+        shippingAreaSelect.addEventListener('change', calculateTotals);
+      }
+
+      calculateTotals();
+
+      const cardNumberEl = document.getElementById('cardNumber');
+      const cardExpiryEl = document.getElementById('cardExpiry');
+      cardNumberEl.addEventListener('input', () => {
+        cardNumberEl.value = cardNumberEl.value.replace(/\D/g, '').slice(0, 16).replace(/(.{4})/g, '$1 ').trim();
+      });
+      cardExpiryEl.addEventListener('input', () => {
+        let v = cardExpiryEl.value.replace(/\D/g, '').slice(0, 4);
+        if (v.length > 2) v = v.slice(0, 2) + '/' + v.slice(2);
+        cardExpiryEl.value = v;
+      });
+
+      if (placeOrderBtn) {
+        placeOrderBtn.addEventListener('click', () => {
+          if (!refreshGate()) { document.getElementById('verifyGate').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+          cart = getActiveCart();
+          const gmail = document.getElementById('gmailAddress').value.trim();
+          const phone = document.getElementById('phoneNumber').value.trim();
+          const firstName = document.getElementById('firstName').value.trim();
+          const lastName = document.getElementById('lastName').value.trim();
+          const street = document.getElementById('streetAddress').value.trim();
+          const city = document.getElementById('cityMunicipality').value.trim();
+          const province = document.getElementById('province').value.trim();
+          const postal = document.getElementById('postalCode').value.trim();
+
+          if (!gmail || !phone || !firstName || !lastName || !street || !city || !province || !postal) {
+            alert('Please fill in all required shipping and contact information fields.');
+            return;
+          }
+
+          if (cart.length === 0) {
+            alert('Your cart is empty. Please add items before placing an order.');
+            return;
+          }
+
+          if (document.getElementById('optionEwallet').classList.contains('active')) {
+            const num = document.getElementById('ewalletNumber').value.trim();
+            const name = document.getElementById('ewalletName').value.trim();
+            if (!num || !name) {
+              alert('Please fill in both E-Wallet Mobile Number and Account Name.');
+              return;
+            }
+          }
+
+          if (!/^\S+@\S+\.\S+$/.test(gmail)) {
+            alert('Please enter a valid email address.');
+            return;
+          }
+          if (!/^(09|\+639)\d{9}$/.test(phone.replace(/[\s-]/g, ''))) {
+            alert('Please enter a valid PH mobile number (e.g. 09123456789).');
+            return;
+          }
+
+          if (document.getElementById('optionCard').classList.contains('active')) {
+            const cn = document.getElementById('cardNumber').value.replace(/\s/g, '');
+            const ce = document.getElementById('cardExpiry').value.trim();
+            const cc = document.getElementById('cardCvc').value.trim();
+            if (!/^\d{13,19}$/.test(cn) || !/^(0[1-9]|1[0-2])\/\d{2}$/.test(ce) || !/^\d{3,4}$/.test(cc)) {
+              alert('Please enter valid card details (number, MM/YY expiry, and CVV).');
+              return;
+            }
+          }
+
+          openModal();
+        });
+      }
+
+      if (agreeTermsBtn) {
+        agreeTermsBtn.addEventListener('click', () => {
+          if (!modalAgreeCheck.checked) return;
+          closeModal();
+          if (!refreshGate()) return;
+
+          const gmail = document.getElementById('gmailAddress').value.trim();
+          const phone = document.getElementById('phoneNumber').value.trim();
+          const firstName = document.getElementById('firstName').value.trim();
+          const lastName = document.getElementById('lastName').value.trim();
+          const street = document.getElementById('streetAddress').value.trim();
+          const city = document.getElementById('cityMunicipality').value.trim();
+          const province = document.getElementById('province').value.trim();
+          const postal = document.getElementById('postalCode').value.trim();
+
+          const orderId = 'AX-' + Math.floor(100000 + Math.random() * 900000);
+          const shippingFeeVal = parseFloat(shippingAreaSelect.value) || 150.00;
+
+          let subtotalVal = 0;
+          cart.forEach(i => { subtotalVal += i.price * (i.qty || 1); });
+          const vatVal = subtotalVal * 0.12;
+          const grandTotalVal = subtotalVal + vatVal + shippingFeeVal;
+
+          const groupedItems = cart.map(i => ({
+            productName: i.title || i.name || "PC Component",
+            variant: i.variant || "Standard Edition",
+            qty: i.qty || 1,
+            price: i.price || 0
+          }));
+
+          const newOrder = {
+            id: orderId,
+            userKey: currentUser,
+            date: new Date().toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}),
+            status: 'toship',
+            statusText: 'To Ship (Pending Admin Approval)',
+            badgeClass: 'badge-toship',
+            confirmedBySeller: false,
+            eta: '1-2 Days After Admin Approval',
+            courier: 'Aurex NCR Express Fleet',
+            shippingFee: shippingFeeVal,
+            paymentMethod: getPaymentMethod(),
+            termsAccepted: true,
+            accountVerified: true,
+            items: groupedItems,
+            shippingInfo: { 
+              fullName: `${firstName} ${lastName}`, 
+              gmail, 
+              phone, 
+              address: `${street}, ${city}, ${province} ${postal}` 
+            },
+            timeline: [
+              { title: "Order Placed", desc: `Submitted by ${firstName}. Verifying order details.`, time: new Date().toLocaleString(), done: true },
+              { title: "Order Confirmation & Packing", desc: "Waiting for verification (auto-confirms 30 minutes after the order is placed).", time: "Pending", done: false },
+              { title: "Out for Delivery", desc: "Will be dispatched after confirmation.", time: "Pending", done: false }
+            ]
+          };
+
+          // Verify the order and set its status (auto-confirms 30 minutes after it is placed)
+          if (window.AurexOrders) AurexOrders.stampNewOrder(newOrder);
+
+          // 1. Save to user orders storage
+          let userOrders = JSON.parse(localStorage.getItem(ordersStorageKey)) || [];
+          userOrders.unshift(newOrder);
+          localStorage.setItem(ordersStorageKey, JSON.stringify(userOrders));
+
+          // 2. LINKED: Save to global admin storage so admin page can accept it
+          let allGlobalOrders = JSON.parse(localStorage.getItem('all_platform_orders')) || [];
+          allGlobalOrders.unshift(newOrder);
+          localStorage.setItem('all_platform_orders', JSON.stringify(allGlobalOrders));
+
+          // Clear cart storage keys
+          localStorage.removeItem('aurex_cart');
+          localStorage.removeItem('cartItems');
+          localStorage.removeItem('aurexCart');
+          localStorage.removeItem('cart');
+
+          // Automatic confirmation (30 minutes after the order is placed, only while the shop is open, 6:00 AM - 10:00 PM)
+          if (window.AurexOrders) AurexOrders.autoConfirmPending();
+          const placed = (JSON.parse(localStorage.getItem('all_platform_orders')) || []).find(o => o.id === orderId) || newOrder;
+          let note;
+          if (window.AurexOrders && AurexOrders.isConfirmed(placed)) note = 'Your order was verified and confirmed automatically.';
+          else if (placed.needsReview) note = 'Your order needs a quick manual review by our team (' + placed.reviewReason + ').';
+          else if (window.AurexOrders && AurexOrders.isOpen()) note = 'Your order will be confirmed automatically in 30 minutes.';
+          else note = 'We are open 6:00 AM - 10:00 PM. Your order will be confirmed automatically at 6:00 AM.';
+          // no blocking pop-up: pass the message to My Orders, which shows it as a small toast
+          try { sessionStorage.setItem('aurex_order_notice', `Order placed! Order ID: ${orderId}. ${note}`); } catch (e) {}
+          window.location.href = 'track.html';
+        });
+      }
+    });
+  </script>
+<script src="chat-support.js" defer></script>
+</body>
+</html>

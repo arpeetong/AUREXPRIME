@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" data-view="phone">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aurex Prime (phone view)</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: #050810; color: #e2e8f0; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; align-items: center; }
+  .bar { width: 100%; display: flex; align-items: center; justify-content: center; gap: 1rem; flex-wrap: wrap; padding: .6rem 1rem; border-bottom: 1px solid #1e293b; background: #0b1020; }
+  .seg { display: inline-flex; border: 1px solid #334155; border-radius: 999px; overflow: hidden; }
+  .seg button { background: none; border: 0; color: #94a3b8; padding: .4rem .9rem; font: 600 .8rem system-ui; cursor: pointer; }
+  .seg button.on { background: #00d2ff; color: #0f172a; }
+  .seg button:not(.on):hover { color: #fff; }
+  .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 1rem; width: 100%; }
+  .phone { width: 408px; max-width: 100%; height: min(880px, 100%); background: #111827; border: 2px solid #334155; border-radius: 38px; padding: 9px; box-shadow: 0 20px 60px rgba(0, 0, 0, .6); }
+  .phone iframe { width: 100%; height: 100%; border: 0; border-radius: 30px; background: #0f172a; display: block; }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <strong>&#128241; Phone view</strong>
+    <span class="seg" role="group" aria-label="View">
+      <button type="button" data-m="auto">Auto</button>
+      <button type="button" data-m="phone" class="on">Phone</button>
+      <button type="button" data-m="desktop">Desktop</button>
+    </span>
+  </div>
+  <div class="stage"><div class="phone"><iframe id="f" title="Aurex Prime phone view"></iframe></div></div>
+
+<script>
+/* Shows any page of the site inside a phone-sized frame, so the real phone layout is used.
+   Opened by view-mode.js when "Phone" is chosen on a computer: phone-view.html?u=<page address>. */
+(function () {
+  var KEY = 'aurex_view', f = document.getElementById('f');
+  var cur = new URL('index.html', location.href).href;
+  try {
+    var asked = new URL(new URLSearchParams(location.search).get('u') || '', location.href);
+    // only pages of this same site can be shown
+    if (asked.protocol === location.protocol && asked.host === location.host && !/phone-view\.html$/i.test(asked.pathname)) cur = asked.href;
+  } catch (e) {}
+  f.src = cur;
+
+  function setAddress() {
+    try { history.replaceState(null, '', location.pathname + '?u=' + encodeURIComponent(cur)); } catch (e) {}
+  }
+  setAddress();
+
+  // the page inside the frame tells us where it is, so reload and "Auto / Desktop" keep the same page
+  addEventListener('message', function (e) {
+    if (e.source !== f.contentWindow) return;
+    var d = e.data;
+    if (d && d.aurexView === 'url' && typeof d.href === 'string') {
+      cur = d.href; setAddress();
+      if (d.title) document.title = d.title + ' (phone view)';
+    }
+  });
+
+  document.querySelector('.seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var m = b.getAttribute('data-m');
+    if (m === 'phone') return;
+    try { localStorage.setItem(KEY, m); } catch (x) {}
+    location.href = cur;
+  });
+})();
+</script>
+</body>
+</html>

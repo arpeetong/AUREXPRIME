@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="view-mode.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aurex Prime | Hardware Showcase</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg-color:#0a0f1d;
+    --card-bg:#121929;
+    --input-bg:#162035;
+    --accent-blue:#00d2ff;
+    --accent-dark:#0055ff;
+    --text-main:#fff;
+    --text-muted:#8e9bb0;
+    --border-color:#1e2a42;
+    --danger:#ef4444;
+    --font-primary:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+    --radius:12px;
+    --transition:all .3s cubic-bezier(.4,0,.2,1);
+}
+
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body {
+    background:var(--bg-color);
+    color:var(--text-main);
+    font-family:var(--font-primary);
+    line-height:1.5;
+    overflow-y:scroll;
+}
+
+button {
+    font-family:inherit;
+}
+
+a {
+    text-decoration:none;
+    color:inherit;
+}
+
+.container {
+    max-width:1400px;
+    margin:0 auto;
+    padding:0 2rem;
+}
+
+/* NAVBAR */
+.navbar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:1.2rem 4%;
+    background:rgba(10,15,29,.95);
+    backdrop-filter:blur(12px);
+    position:sticky;
+    top:0;
+    z-index:1000;
+    border-bottom:1px solid rgba(255,255,255,.05);
+}
+
+.logo-container {
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.logo-icon {
+    width:28px;
+    height:28px;
+    background:linear-gradient(135deg,#00d2ff,#0055ff);
+    clip-path:polygon(25% 0%,100% 0%,75% 100%,0% 100%);
+}
+
+.logo-text h2 {
+    font-size:1.2rem;
+    font-weight:800;
+    letter-spacing:1.5px;
+}
+
+.logo-text small {
+    display:block;
+    color:#3b82f6;
+    font-size:.65rem;
+    font-weight:700;
+    letter-spacing:1px;
+    margin-top:-2px;
+}
+
+.nav-links {
+    display:flex;
+    gap:2.2rem;
+    list-style:none;
+}
+
+.nav-links a {
+    font-size:.95rem;
+    font-weight:500;
+    color:var(--text-muted);
+    transition:var(--transition);
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color:var(--text-main);
+}
+
+.cart-btn {
+    background:var(--input-bg);
+    border:1px solid var(--border-color);
+    color:var(--text-main);
+    padding:.5rem 1rem;
+    border-radius:6px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    cursor:pointer;
+    transition:var(--transition);
+}
+
+.cart-btn:hover {
+    border-color:var(--accent-blue);
+}
+
+.cart-badge {
+    background:#2563eb;
+    color:#fff;
+    font-weight:700;
+    font-size:.75rem;
+    padding:2px 7px;
+    border-radius:12px;
+}
+
+/* HEADER */
+.showcase-header {
+    text-align:center;
+    padding:3rem 1rem 2rem;
+}
+
+.showcase-title {
+    font-size:2rem;
+    font-weight:800;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    margin-bottom:.5rem;
+}
+
+.showcase-subtitle {
+    color:var(--text-muted);
+    font-size:.95rem;
+}
+
+/* PRODUCTS */
+.product-feed-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+    gap:2rem;
+    padding-bottom:5rem;
+}
+
+.product-card {
+    background:var(--card-bg);
+    border:1px solid var(--border-color);
+    border-radius:var(--radius);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    transition:var(--transition);
+}
+
+.product-card:hover {
+    transform:translateY(-8px);
+    border-color:var(--accent-blue);
+    box-shadow:0 12px 30px rgba(0,210,255,.15);
+}
+
+.product-image-container {
+    position:relative;
+    width:100%;
+    aspect-ratio:4/3;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:2rem;
+    background:rgba(0,0,0,.2);
+}
+
+.product-image-container img {
+    height:100%;
+    width:100%;
+    object-fit:contain;
+    transition:var(--transition);
+    filter:drop-shadow(0 10px 15px rgba(0,0,0,.5));
+}
+
+.product-card:hover .product-image-container img {
+    transform:scale(1.05);
+}
+
+.product-content {
+    padding:1.5rem;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    flex-grow:1;
+    justify-content:space-between;
+}
+
+.product-header-info {
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+}
+
+.product-header-info h3 {
+    font-size:1rem;
+    font-weight:700;
+}
+
+.product-header-info .price {
+    color:var(--accent-blue);
+    font-size:1.15rem;
+    font-weight:700;
+    white-space:nowrap;
+}
+
+.product-description {
+    color:var(--text-muted);
+    font-size:.88rem;
+    line-height:1.5;
+}
+
+.btn-action {
+    width:100%;
+    background:var(--input-bg);
+    border:1px solid var(--border-color);
+    color:#fff;
+    padding:10px 12px;
+    border-radius:6px;
+    font-size:.85rem;
+    font-weight:600;
+    cursor:pointer;
+    transition:var(--transition);
+    text-align:center;
+    margin-top:.5rem;
+}
+
+.btn-action:hover {
+    background:var(--accent-blue);
+    color:#000;
+    border-color:var(--accent-blue);
+}
+
+.btn-action.added {
+    background:#22c55e;
+    border-color:#22c55e;
+    color:#fff;
+}
+
+/* CART */
+.modal-overlay {
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,.8);
+    backdrop-filter:blur(5px);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:2000;
+    padding:20px;
+}
+
+.modal-overlay.show {
+    display:flex;
+}
+
+.modal-content {
+    background:var(--card-bg);
+    border:1px solid var(--border-color);
+    border-radius:var(--radius);
+    width:90%;
+    max-width:550px;
+    max-height:90vh;
+    overflow-y:auto;
+    padding:2rem;
+    box-shadow:0 10px 30px rgba(0,0,0,.5);
+}
+
+.modal-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1px solid var(--border-color);
+    padding-bottom:1rem;
+    margin-bottom:1rem;
+}
+
+.close-btn {
+    background:none;
+    border:none;
+    color:var(--text-muted);
+    font-size:1.5rem;
+    cursor:pointer;
+}
+
+.close-btn:hover {
+    color:#fff;
+}
+
+.cart-items-list {
+    max-height:250px;
+    overflow-y:auto;
+    margin-bottom:1.5rem;
+}
+
+.cart-item {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    padding:.75rem 0;
+    border-bottom:1px solid rgba(255,255,255,.05);
+}
+
+.cart-item-title {
+    font-size:.85rem;
+    flex:1;
+    overflow:hidden;
+    white-space:nowrap;
+    text-overflow:ellipsis;
+}
+
+.cart-item-right {
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.cart-item-price {
+    font-size:.85rem;
+    color:var(--accent-blue);
+    font-weight:600;
+    white-space:nowrap;
+}
+
+.remove-btn {
+    background:none;
+    border:none;
+    color:var(--danger);
+    cursor:pointer;
+    font-size:1rem;
+    padding:0 4px;
+}
+
+.cart-total {
+    display:flex;
+    justify-content:space-between;
+    font-size:1.2rem;
+    font-weight:800;
+    border-top:1px solid var(--border-color);
+    padding-top:1rem;
+    margin-bottom:1.5rem;
+}
+
+#cartTotalPrice {
+    color:var(--accent-blue);
+}
+
+.checkout-actions {
+    display:flex;
+    gap:1rem;
+    width:100%;
+}
+
+.btn-checkout {
+    flex:1;
+    background:linear-gradient(135deg,#00d2ff,#0055ff);
+    color:#fff;
+    border:none;
+    padding:.75rem;
+    border-radius:6px;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.btn-clear {
+    background:var(--input-bg);
+    border:1px solid var(--border-color);
+    color:var(--text-muted);
+    padding:.75rem;
+    border-radius:6px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.btn-clear:hover {
+    color:#fff;
+    border-color:var(--danger);
+}
+
+/* FOOTER */
+footer {
+    background:#070a14;
+    border-top:1px solid var(--border-color);
+    padding:3rem 0 0;
+    text-align:center;
+}
+
+.footer-content {
+    max-width:600px;
+    margin:0 auto;
+    padding-bottom:2.5rem;
+}
+
+.footer-brand {
+    font-size:1.2rem;
+    font-weight:800;
+    letter-spacing:1.5px;
+    margin-bottom:1.2rem;
+}
+
+.footer-contact p {
+    color:var(--text-muted);
+    font-size:.9rem;
+    margin-bottom:.4rem;
+}
+
+.footer-bottom {
+    padding:1.5rem;
+    border-top:1px solid rgba(255,255,255,.05);
+    color:var(--text-muted);
+    font-size:.8rem;
+}
+
+/* RESPONSIVE */
+@media(max-width:900px) {
+    .navbar {
+        flex-wrap:wrap;
+        justify-content:center;
+        gap:15px;
+    }
+
+    .logo-container {
+        width:100%;
+        justify-content:center;
+    }
+
+    .nav-links {
+        gap:18px;
+    }
+}
+
+@media(max-width:600px) {
+    .container {
+        padding:0 15px;
+    }
+
+    .navbar {
+        padding:15px;
+    }
+
+    .nav-links {
+        gap:12px;
+        flex-wrap:wrap;
+        justify-content:center;
+    }
+
+    .nav-links a {
+        font-size:.8rem;
+    }
+
+    .showcase-header {
+        padding:2rem 10px 1.5rem;
+    }
+
+    .showcase-title {
+        font-size:1.5rem;
+    }
+
+    .product-feed-grid {
+        grid-template-columns:1fr;
+        gap:20px;
+    }
+
+    .modal-content {
+        padding:20px;
+    }
+
+    .checkout-actions {
+        flex-direction:column;
+    }
+}
+</style>
+  <script src="header.js"></script>
+<style id="aurex-logo-css">
+.logo-container .site-logo{display:flex;align-items:center;text-decoration:none;line-height:0}
+.logo-container .site-logo img{height:60px;width:auto;max-width:100%;display:block;object-fit:contain}
+@media (max-width:720px){.logo-container .site-logo img{height:46px}}
+</style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo-container"><a href="index.html" class="site-logo"><img src="aurex-logo.png" alt="Aurex Prime - PC Parts &amp; Accessories"></a></div>
+
+    <nav>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+          <li><a href="product.html">Products</a></li>
+          <li><a href="about-us.html">About Us</a></li>
+          <li><a href="checkout.html">Checkout</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="track.html">My Orders</a></li>
+        </ul>
+    </nav>
+
+    <button class="cart-btn" id="cartModalBtn" type="button" aria-label="View Cart">
+        <span>🛒</span>
+        <span id="cartCount" class="cart-badge">0</span>
+    </button>
+</header>
+
+<main class="container">
+
+<section class="showcase-header">
+    <h1 class="showcase-title">Aurex Hardware Showcase</h1>
+    <p class="showcase-subtitle">
+        Explore specs and descriptions below • Add items directly to your cart
+    </p>
+</section>
+
+<section class="product-feed-grid">
+
+    <!-- PRODUCT 1 -->
+    <div class="product-card">
+        <div class="product-image-container">
+            <img src="COOL1.jpg"
+                 alt="COXBYTE CFan-50V8 RGB Low-Profile CPU Air Cooler">
+        </div>
+
+        <div class="product-content">
+            <div>
+                <div class="product-header-info">
+                    <h3>COXBYTE CFan-50V8 RGB Low-Profile CPU Air Cooler</h3>
+                    <p class="price">₱1599.99</p>
+                </div>
+
+                <p class="product-description">Low-profile RGB air cooler compatible with Intel LGA1700/1200/115X and AMD AM4/AM5 sockets.</p>
+            </div>
+
+            <button class="btn-action add-to-cart-btn"
+                    data-name="COXBYTE CFan-50V8 RGB Low-Profile CPU Air Cooler"
+                    data-price="1599.99">
+                + Cart
+            </button>
+        </div>
+    </div>
+
+    <!-- PRODUCT 2 -->
+    <div class="product-card">
+        <div class="product-image-container">
+            <img src="COOL2.jpg"
+                 alt="FROZN A510 Turbo CPU Air Cooler">
+        </div>
+
+        <div class="product-content">
+            <div>
+                <div class="product-header-info">
+                    <h3>FROZN A510 Turbo CPU Air Cooler</h3>
+                    <p class="price">₱2559</p>
+                </div>
+
+                <p class="product-description">
+                    Tower-style cooler built for effective heat dissipation and stable performance.
+                </p>
+            </div>
+
+            <button class="btn-action add-to-cart-btn"
+                    data-name="FROZN A510 Turbo CPU Air Cooler"
+                    data-price="2559">
+                + Cart
+            </button>
+        </div>
+    </div>
+
+    <!-- PRODUCT 3 -->
+    <div class="product-card">
+        <div class="product-image-container">
+            <img src="COOL3.jpg"
+                 alt="120mm ARGB PWM PC Cooling Fan Set">
+        </div>
+
+        <div class="product-content">
+            <div>
+                <div class="product-header-info">
+                    <h3>120mm ARGB PWM PC Cooling Fan Set</h3>
+                    <p class="price">₱1399.99</p>
+                </div>
+
+                <p class="product-description">120mm ARGB cooling fans with 58.36 CFM high airflow, smart PWM temperature control, and anti-vibration pads.</p>
+            </div>
+
+            <button class="btn-action add-to-cart-btn"
+                    data-name="120mm ARGB PWM PC Cooling Fan Set"
+                    data-price="1399.99">
+                + Cart
+            </button>
+        </div>
+    </div>
+
+    <!-- PRODUCT 4 -->
+    <div class="product-card">
+        <div class="product-image-container">
+            <img src="COOL4.jpg"
+                 alt="RUIX ARGB AIO Liquid Cooler (Black / White)">
+        </div>
+
+        <div class="product-content">
+            <div>
+                <div class="product-header-info">
+                    <h3>RUIX ARGB AIO Liquid Cooler (Black / White)</h3>
+                    <p class="price">₱2429.99</p>
+                </div>
+
+                <p class="product-description">Triple-fan ARGB AIO liquid cooler with an RGB pump head, compatible with MSI Mystic Light, ASRock Polychrome, ASUS Aura Sync and RGB 2.0 headers.</p>
+            </div>
+
+            <button class="btn-action add-to-cart-btn"
+                    data-name="RUIX ARGB AIO Liquid Cooler (Black / White)"
+                    data-price="2429.99">
+                + Cart
+            </button>
+        </div>
+    </div>
+
+    <!-- PRODUCT 5 -->
+    <div class="product-card">
+        <div class="product-image-container">
+            <img src="COOL5.jpg"
+                 alt="Triple-Fan ARGB PC Cooling Fan Set with PWM Connectors">
+        </div>
+
+        <div class="product-content">
+            <div>
+                <div class="product-header-info">
+                    <h3>Triple-Fan ARGB PC Cooling Fan Set with PWM Connectors</h3>
+                    <p class="price">₱3459.99</p>
+                </div>
+
+                <p class="product-description">Triple ARGB cooling fans with simple installation, including 5V 3-pin ARGB and 12V 4-pin PWM connectors.</p>
+            </div>
+
+            <button class="btn-action add-to-cart-btn"
+                    data-name="Triple-Fan ARGB PC Cooling Fan Set with PWM Connectors"
+                    data-price="3459.99">
+                + Cart
+            </button>
+        </div>
+    </div>
+
+    <!-- PRODUCT 6 -->
+    <div class="product-card">
+        <div class="product-image-container">
+            <img src="COOL6.jpg"
+                 alt="Antec TYMAX P360 AIO Liquid Cooler (White)">
+        </div>
+
+        <div class="product-content">
+            <div>
+                <div class="product-header-info">
+                    <h3>Antec TYMAX P360 AIO Liquid Cooler (White)</h3>
+                    <p class="price">₱2329.99</p>
+                </div>
+
+                <p class="product-description">All-in-one 360mm liquid cooler with triple ARGB fans and high-density cooling fins for efficient CPU cooling.</p>
+            </div>
+
+            <button class="btn-action add-to-cart-btn"
+                    data-name="Antec TYMAX P360 AIO Liquid Cooler (White)"
+                    data-price="2329.99">
+                + Cart
+            </button>
+        </div>
+    </div>
+
+</section>
+</main>
+
+<!-- CART -->
+<div class="modal-overlay" id="cartModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Your Shopping Cart</h2>
+            <button class="close-btn" id="closeModal" type="button">&times;</button>
+        </div>
+
+        <div class="cart-items-list" id="cartItemsContainer"></div>
+
+        <div class="cart-total">
+            <span>Total:</span>
+            <span id="cartTotalPrice">₱0.00</span>
+        </div>
+
+        <div class="checkout-actions">
+            <button class="btn-clear" id="clearCartBtn" type="button">Clear</button>
+            <button class="btn-checkout" id="processCheckoutBtn" type="button">
+                Proceed to Checkout
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer id="contact">
+    <div class="footer-content">
+        <div class="footer-brand">AUREX PRIME</div>
+
+        <div class="footer-contact">
+            <p>Email: aurexprime@gmail.com</p>
+            <p>Phone: +63 912 345 6789</p>
+            <p>Quezon City, Philippines</p>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <p>&copy; 2026 Aurex Prime. All rights reserved.</p>
+    </div>
+</footer>
+
+<script>
+"use strict";
+
+const CART_KEY = "aurex_cart";
+
+function getCart() {
+    try {
+        const cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+        return Array.isArray(cart) ? cart : [];
+    } catch {
+        return [];
+    }
+}
+
+function saveCart(cart) {
+    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    updateCartUI();
+}
+
+/* PESO FORMAT */
+function formatPrice(price) {
+    return "₱" + Number(price).toLocaleString("en-PH", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+const cartCount = document.getElementById("cartCount");
+const cartModal = document.getElementById("cartModal");
+const cartModalBtn = document.getElementById("cartModalBtn");
+const closeModal = document.getElementById("closeModal");
+const cartItemsContainer = document.getElementById("cartItemsContainer");
+const cartTotalPrice = document.getElementById("cartTotalPrice");
+const clearCartBtn = document.getElementById("clearCartBtn");
+const processCheckoutBtn = document.getElementById("processCheckoutBtn");
+const checkoutNav = document.getElementById("checkoutNav");
+
+/* ADD TO CART */
+document.querySelectorAll(".add-to-cart-btn").forEach(button => {
+    button.addEventListener("click", () => {
+        const name = button.dataset.name;
+        const price = Number(button.dataset.price);
+
+        if (!name || !Number.isFinite(price)) return;
+
+        const cart = getCart();
+
+        cart.push({
+            name:name,
+            price:price
+        });
+
+        saveCart(cart);
+
+        const originalText = button.textContent;
+
+        button.textContent = "✓ Added";
+        button.classList.add("added");
+
+        setTimeout(() => {
+            button.textContent = originalText;
+            button.classList.remove("added");
+        }, 700);
+    });
+});
+
+/* UPDATE CART */
+function updateCartUI() {
+    const cart = getCart();
+
+    cartCount.textContent = cart.length;
+    cartItemsContainer.innerHTML = "";
+
+    if (cart.length === 0) {
+        const empty = document.createElement("p");
+
+        empty.style.color = "var(--text-muted)";
+        empty.style.textAlign = "center";
+        empty.style.padding = "1rem";
+        empty.textContent = "Your cart is empty.";
+
+        cartItemsContainer.appendChild(empty);
+
+        cartTotalPrice.textContent = "₱0.00";
+        return;
+    }
+
+    let total = 0;
+
+    cart.forEach((item, index) => {
+        const itemPrice = Number(item.price) || 0;
+
+        total += itemPrice;
+
+        const itemEl = document.createElement("div");
+        itemEl.className = "cart-item";
+
+        const title = document.createElement("span");
+        title.className = "cart-item-title";
+        title.textContent = item.name;
+
+        const right = document.createElement("div");
+        right.className = "cart-item-right";
+
+        const price = document.createElement("span");
+        price.className = "cart-item-price";
+        price.textContent = formatPrice(itemPrice);
+
+        const remove = document.createElement("button");
+        remove.className = "remove-btn";
+        remove.type = "button";
+        remove.textContent = "×";
+        remove.title = "Remove Item";
+
+        remove.addEventListener("click", () => {
+            removeItem(index);
+        });
+
+        right.appendChild(price);
+        right.appendChild(remove);
+
+        itemEl.appendChild(title);
+        itemEl.appendChild(right);
+
+        cartItemsContainer.appendChild(itemEl);
+    });
+
+    cartTotalPrice.textContent = formatPrice(total);
+}
+
+/* REMOVE ITEM */
+function removeItem(index) {
+    const cart = getCart();
+
+    if (index < 0 || index >= cart.length) return;
+
+    cart.splice(index, 1);
+
+    saveCart(cart);
+}
+
+/* OPEN CART */
+function openCartModal() {
+    updateCartUI();
+    cartModal.classList.add("show");
+    document.body.style.overflow = "hidden";
+}
+
+/* CLOSE CART */
+function closeCartModal() {
+    cartModal.classList.remove("show");
+    document.body.style.overflow = "";
+}
+
+cartModalBtn.addEventListener("click", openCartModal);
+closeModal.addEventListener("click", closeCartModal);
+
+/* CLICK OUTSIDE */
+cartModal.addEventListener("click", event => {
+    if (event.target === cartModal) {
+        closeCartModal();
+    }
+});
+
+/* ESCAPE */
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        closeCartModal();
+    }
+});
+
+/* CLEAR CART */
+clearCartBtn.addEventListener("click", () => {
+    saveCart([]);
+});
+
+/* CHECKOUT */
+processCheckoutBtn.addEventListener("click", () => {
+    const cart = getCart();
+
+    if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+    }
+
+    window.location.href = "checkout.html";
+});
+
+/* CHECKOUT NAV */
+if (checkoutNav) checkoutNav.addEventListener("click", event => {
+    const cart = getCart();
+
+    if (cart.length > 0) {
+        event.preventDefault();
+        openCartModal();
+    }
+});
+
+/* SYNC CART */
+window.addEventListener("storage", event => {
+    if (event.key === CART_KEY) {
+        updateCartUI();
+    }
+});
+
+window.addEventListener("pageshow", updateCartUI);
+
+updateCartUI();
+</script>
+
+<script src="chat-support.js" defer></script>
+</body>
+</html>

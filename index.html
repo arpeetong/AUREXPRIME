@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="view-mode.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aurex Prime | Premium PC Parts & Accessories</title>
+  
+  <style>
+    /* Global Resets & Variables */
+    :root {
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --accent: #00d2ff;
+      --accent-hover: #00b4d8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --radius: 12px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Light Theme (White Mode) */
+    [data-theme="light"] {
+      --bg-dark: #f8fafc;
+      --bg-card: #ffffff;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #cbd5e1;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.6;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Header & Navigation */
+    header {
+      background-color: var(--bg-card);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      transition: background-color 0.3s, border-color 0.3s;
+    }
+
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Top Left User Menu Styles */
+    .user-menu-wrapper {
+      position: relative;
+    }
+
+    .user-menu-btn {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--radius);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+
+    .user-menu-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .user-dropdown {
+      position: absolute;
+      top: calc(100% + 0.5rem);
+      left: 0;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      width: 230px;
+      display: none;
+      flex-direction: column;
+      z-index: 1001;
+      overflow: hidden;
+    }
+
+    .user-dropdown.active {
+      display: flex;
+    }
+
+    .user-dropdown a {
+      padding: 0.75rem 1rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      transition: background-color 0.15s, color 0.15s;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .user-dropdown a:last-child {
+      border-bottom: none;
+    }
+
+    .user-dropdown a:hover {
+      background-color: rgba(0, 210, 255, 0.15);
+      color: var(--accent);
+    }
+
+    .menu-head { padding: 0.85rem 1rem; border-bottom: 1px solid var(--border-color); display: flex; gap: 0.7rem; align-items: center; }
+    .menu-head img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); flex: none; }
+    .menu-head strong { display: block; font-size: 0.95rem; line-height: 1.25; overflow-wrap: anywhere; }
+    .menu-head span { font-size: 0.78rem; color: var(--text-muted); line-height: 1.3; display: block; }
+    .user-dropdown a.menu-cta { background: var(--accent); color: #04111a; font-weight: 700; text-align: center; margin: 0.6rem 0.75rem; border: 0; border-radius: var(--radius); }
+    .user-dropdown a.menu-cta:hover { background: var(--accent); color: #04111a; filter: brightness(1.1); }
+    .auth-dlg { margin: auto; width: min(92vw, 410px); background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 1.6rem; position: relative; }
+    .auth-dlg::backdrop { background: rgba(4, 7, 12, 0.78); }
+    .auth-dlg h2 { font-size: 1.35rem; margin-bottom: 0.25rem; padding-right: 1.5rem; }
+    .auth-note { font-size: 0.88rem; color: var(--accent); min-height: 1.3rem; margin-bottom: 0.5rem; }
+    .auth-x { position: absolute; top: 0.6rem; right: 0.8rem; background: none; border: 0; color: var(--text-muted); font-size: 1.6rem; line-height: 1; cursor: pointer; }
+    .auth-x:hover { color: var(--text-main); }
+    .auth-tabs { display: flex; gap: 0.25rem; background: rgba(0, 0, 0, 0.3); padding: 0.25rem; border-radius: var(--radius); margin-bottom: 1.1rem; }
+    .auth-tabs button { flex: 1; border: 0; background: none; color: var(--text-muted); padding: 0.5rem; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .auth-tabs button[aria-selected="true"] { background: var(--accent); color: #04111a; }
+    .auth-dlg label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.3rem; }
+    .auth-dlg input { width: 100%; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.65rem 0.85rem; border-radius: var(--radius); font: inherit; margin-bottom: 0.85rem; }
+    .auth-dlg input:focus { outline: 2px solid rgba(0, 210, 255, 0.35); border-color: var(--accent); }
+    .auth-err { color: #ff8a8a; font-size: 0.85rem; min-height: 1.2rem; margin-bottom: 0.5rem; }
+    .auth-btn { width: 100%; background: var(--accent); color: #04111a; border: 0; padding: 0.75rem; border-radius: var(--radius); font-weight: 700; font-size: 0.95rem; cursor: pointer; }
+    .auth-btn:hover { filter: brightness(1.1); }
+    .auth-dlg { max-height: 92vh; overflow-y: auto; }
+    .auth-dlg select { width: 100%; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.65rem 0.5rem; border-radius: var(--radius); font: inherit; margin-bottom: 0.85rem; }
+    .auth-dlg select:focus { outline: 2px solid rgba(0, 210, 255, 0.35); border-color: var(--accent); }
+    .auth-dlg select option { background: var(--bg-card); color: var(--text-main); }
+    .age-row { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 0.5rem; }
+    .age-info { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.9rem; line-height: 1.45; }
+    .age-warn { font-size: 0.85rem; color: #ffd27a; background: rgba(255, 190, 70, 0.1); border: 1px solid rgba(255, 190, 70, 0.35); border-radius: var(--radius); padding: 0.6rem 0.75rem; margin-bottom: 0.9rem; line-height: 1.45; }
+    .auth-dlg input[type="checkbox"] { width: auto; margin: 0.15rem 0.5rem 0 0; flex: none; }
+    .auth-dlg input[type="file"] { padding: 0.5rem; }
+    .age-check { display: flex; align-items: flex-start; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.9rem; line-height: 1.4; }
+    .age-check span { flex: 1; }
+    .age-back { display: block; width: 100%; background: none; border: 0; color: var(--text-muted); margin-top: 0.6rem; cursor: pointer; font: inherit; font-size: 0.85rem; text-decoration: underline; }
+    .age-badge { font-size: 0.8rem; color: var(--text-muted); text-align: center; margin-top: 0.8rem; }
+    /* Sign Up layout */
+    .auth-sub { font-size: 0.9rem; color: var(--text-muted); margin: 0 0 0.9rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--border-color); }
+    .auth-dlg h2 { font-size: 1.6rem; margin-bottom: 0.15rem; }
+    .auth-dlg.is-parent .auth-sub { display: none; }
+    .auth-dlg.is-parent h2 { font-size: 1.35rem; margin-bottom: 0.6rem; }
+    .auth-note:empty { display: none; }
+    .auth-link { display: block; margin: -0.2rem auto 0.7rem; background: none; border: 0; color: var(--accent); font: inherit; font-size: 0.9rem; cursor: pointer; }
+    .auth-link:hover { text-decoration: underline; }
+    #inForm input, #fpForm input { margin-bottom: 0.9rem; }
+    .fp-demo { background: rgba(0, 210, 255, 0.1); border: 1px solid rgba(0, 210, 255, 0.35); border-radius: var(--radius); padding: 0.6rem 0.75rem; font-size: 0.85rem; margin-bottom: 0.9rem; line-height: 1.45; }
+    .fp-demo b { letter-spacing: 0.15em; font-size: 1rem; }
+    .su-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    #upForm input { margin-bottom: 0.7rem; }
+    #upForm input::placeholder { color: var(--text-muted); opacity: 0.85; }
+    #upForm input.bad { border-color: #ff6b6b; }
+    .su-bday { display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: var(--text-muted); margin: 0.2rem 0 0.35rem; }
+    .su-help { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 50%; background: var(--text-muted); color: var(--bg-card); font-size: 0.65rem; font-weight: 700; cursor: help; }
+    .su-bd { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 0.5rem; }
+    .auth-go { display: block; width: 70%; margin: 0.4rem auto 0; background: #00a400; color: #fff; border: 0; padding: 0.7rem; border-radius: var(--radius); font-weight: 700; font-size: 0.95rem; cursor: pointer; }
+    .auth-go:hover { background: #009000; }
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-img {
+      height: 80px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .logo-text h2 {
+      font-size: 1.25rem;
+      letter-spacing: 1px;
+      color: var(--text-main);
+      line-height: 1;
+    }
+
+    .logo-text span {
+      font-size: 0.75rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    nav a {
+      font-weight: 500;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      transition: color 0.2s;
+    }
+
+    nav a:hover, nav a.active {
+      color: var(--accent);
+    }
+
+    .cart-btn {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+
+    .cart-btn:hover {
+      border-color: var(--accent);
+    }
+
+    #cartCount {
+      background-color: var(--accent);
+      color: #0f172a;
+      font-size: 0.8rem;
+      padding: 0.1rem 0.5rem;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    /* Cart Modal Styles */
+    .cart-overlay {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      background-color: rgba(0, 0, 0, 0.7) !important;
+      backdrop-filter: blur(5px) !important;
+      z-index: 99999 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .cart-overlay.open {
+      opacity: 1 !important;
+      visibility: visible !important;
+    }
+
+    .cart-drawer {
+      background-color: var(--bg-card) !important;
+      border: 1px solid var(--border-color) !important;
+      border-radius: 16px !important;
+      box-shadow: var(--shadow) !important;
+      width: 100% !important;
+      max-width: 480px !important;
+      max-height: 85vh !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+      color: var(--text-main);
+    }
+
+    .cart-drawer-header {
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .cart-drawer-header h3 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .close-cart-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    .cart-drawer-body {
+      padding: 0 1.5rem;
+      flex-grow: 1;
+      overflow-y: auto;
+      max-height: 360px;
+    }
+
+    .cart-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .cart-item-info {
+      flex-grow: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .cart-item-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .cart-item-price {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .remove-item-btn {
+      background: none;
+      border: none;
+      color: #ef4444;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    .cart-drawer-footer {
+      padding: 1.5rem;
+      border-top: 1px solid var(--border-color);
+      background-color: var(--bg-card);
+    }
+
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+      font-size: 1.2rem;
+      color: var(--text-main);
+    }
+
+    .cart-actions-row {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .clear-cart-btn {
+      background-color: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 0.75rem 1.25rem;
+      border-radius: var(--radius);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .checkout-drawer-btn {
+      flex-grow: 1;
+      background: linear-gradient(135deg, var(--accent) 0%, #3a7bd5 100%);
+      color: #0f172a;
+      text-align: center;
+      padding: 0.85rem;
+      border-radius: var(--radius);
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      padding: 2rem 1.5rem 1.5rem 1.5rem;
+      background: linear-gradient(180deg, rgba(0, 210, 255, 0.08) 0%, transparent 100%);
+    }
+
+    .hero h1 {
+      font-size: 2rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      max-width: 650px;
+      margin: 0 auto;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.5rem 4rem;
+    }
+
+    /* Search & Filter Section */
+    .search-section {
+      margin-top: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .search-bar-wrapper {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-container {
+      position: relative;
+      flex-grow: 1;
+      min-width: 280px;
+    }
+
+    .search-container input {
+      width: 100%;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.85rem 1.2rem;
+      border-radius: var(--radius);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .price-filter-container {
+      position: relative;
+    }
+
+    .price-filter-select {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.85rem 1.2rem;
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .price-filter-select:hover, .price-filter-select:focus {
+      border-color: var(--accent);
+    }
+
+    .search-results {
+      position: absolute;
+      top: calc(100% + 0.5rem);
+      left: 0;
+      right: 0;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      max-height: 320px;
+      overflow-y: auto;
+      z-index: 1000;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+
+    .search-results.active {
+      display: block;
+    }
+
+    .search-item {
+      padding: 0.85rem 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .search-item:hover, .search-item.selected {
+      background-color: rgba(0, 210, 255, 0.15);
+      color: var(--accent);
+    }
+
+    /* Products Slider */
+    .products-section h2 {
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+      border-left: 4px solid var(--accent);
+      padding-left: 0.75rem;
+    }
+
+    .product-slider-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .product-grid {
+      display: flex;
+      gap: 1.5rem;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      padding: 0.5rem 0.25rem 1.5rem 0.25rem;
+      width: 100%;
+    }
+
+    .product-grid::-webkit-scrollbar {
+      display: none;
+    }
+
+    .product-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1rem;
+      flex: 0 0 260px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .product-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+    }
+
+    .product-link {
+      display: block;
+      width: 100%;
+    }
+
+    .product-image-container {
+      width: 100%;
+      height: 220px;
+      overflow: hidden;
+      border-radius: var(--radius);
+      background-color: var(--bg-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .product-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .slider-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-60%);
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+      font-size: 1.2rem;
+    }
+
+    .slider-btn:hover {
+      background-color: var(--accent);
+      color: #0f172a;
+    }
+
+    .slider-btn.prev { left: -22px; }
+    .slider-btn.next { right: -22px; }
+
+    /* Footer */
+    footer {
+      background-color: var(--bg-card);
+      border-top: 1px solid var(--border-color);
+      padding: 3rem 1.5rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      transition: background-color 0.3s, border-color 0.3s;
+    }
+
+    footer h3 {
+      color: var(--text-main);
+      margin-bottom: 1rem;
+      letter-spacing: 1px;
+    }
+
+    footer p {
+      margin-bottom: 0.25rem;
+    }
+
+    @media (max-width: 768px) {
+      .header-container {
+        flex-direction: column;
+        gap: 1rem;
+      }
+      nav ul { gap: 1rem; flex-wrap: wrap; justify-content: center; }
+      .slider-btn { display: none; }
+      .search-bar-wrapper { flex-direction: column; align-items: stretch; }
+    }
+    /* ===== Complete PC Builds (new section) ===== */
+    .pcb-section { margin-top: 3rem; }
+
+    .pcb-section h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.4rem;
+      border-left: 4px solid var(--accent);
+      padding-left: 0.75rem;
+    }
+
+    .pcb-sub { color: var(--text-muted); font-size: 0.9rem; margin: 0 0 1.5rem 1rem; }
+
+    .pcb-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .pcb-view-cart {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.6rem 1.1rem;
+      border-radius: var(--radius);
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .pcb-view-cart:hover { border-color: var(--accent); }
+
+    .pcb-group { font-size: 1.05rem; margin: 1.5rem 0 1rem; color: var(--text-main); }
+
+    .pcb-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .pcb-toast {
+      position: fixed;
+      bottom: 25px;
+      left: 50%;
+      transform: translate(-50%, 20px);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 0.75rem 1.25rem;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.25s ease;
+      z-index: 99998;
+    }
+
+    .pcb-toast.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0);
+    }
+
+
+    /* keep the header on one line: no wrapped nav items or logo tagline */
+    header nav a, .logo-text h2, .logo-text span, .user-menu-btn { white-space: nowrap; }
+  </style>
+  <script src="header.js"></script>
+  <script src="verify-config.js"></script>
+  <link rel="stylesheet" href="builds.css">
+<style id="aurex-logo-css">
+.logo-container .site-logo{display:flex;align-items:center;text-decoration:none;line-height:0}
+.logo-container .site-logo img{height:60px;width:auto;max-width:100%;display:block;object-fit:contain}
+@media (max-width:720px){.logo-container .site-logo img{height:46px}}
+</style>
+</head>
+<body>
+
+  <header>
+    <div class="header-container">
+      <div class="user-menu-wrapper">
+        <button class="user-menu-btn" id="userMenuBtn" aria-label="Open User Menu">
+          ☰ Menu
+        </button>
+        <div class="user-dropdown" id="userDropdown">
+          <a href="index.html" data-auth="signin">Sign in</a>
+          <a href="index.html" class="menu-cta" data-auth="signup">Sign up</a>
+          <a href="track.html">Track my order</a>
+          <a href="admin.html">Admin login</a>
+        </div>
+      </div>
+
+      <div class="logo-container"><a href="index.html" class="site-logo"><img src="aurex-logo.png" alt="Aurex Prime - PC Parts &amp; Accessories"></a></div>
+
+      <nav> 
+        <ul>
+          <li><a href="index.html" class="active">Home</a></li>
+          <li><a href="product.html">Products</a></li>
+          <li><a href="about-us.html">About Us</a></li>
+          <li><a href="checkout.html">Checkout</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="track.html">My Orders</a></li>
+        </ul>
+      </nav>
+
+      <button class="cart-btn" id="cartToggleBtn" aria-label="Shopping Cart">
+        🛒 <span id="cartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Sign in / Sign up pop-up -->
+  <dialog class="auth-dlg" id="authDlg" aria-labelledby="authTitle">
+    <button type="button" class="auth-x" id="authClose" aria-label="Close">&times;</button>
+    <h2 id="authTitle">Welcome to Aurex Prime</h2>
+    <p class="auth-sub" id="authSub">Welcome back to Aurex Prime.</p>
+    <p class="auth-note" id="authNote"></p>
+    <div class="auth-tabs" id="authTabs" role="tablist" hidden>
+      <button type="button" role="tab" id="tabIn" aria-selected="false">Sign in</button>
+      <button type="button" role="tab" id="tabUp" aria-selected="true">Sign up</button>
+    </div>
+
+    <!-- Sign up, only if under 18: parent / guardian ID confirmation -->
+    <form id="parentForm" novalidate hidden>
+      <div class="age-warn" id="parentWarn">You are under 18. A parent or guardian must confirm with a valid ID, otherwise you cannot sign in.</div>
+      <label for="parName">Parent / guardian full name</label><input id="parName" autocomplete="off">
+      <label for="parIdType">Type of ID</label>
+      <select id="parIdType">
+        <option value="">Choose ID type</option>
+        <option>Passport</option><option>Driver's License</option><option>UMID</option><option>PhilSys National ID</option>
+        <option>Voter's ID</option><option>PRC ID</option><option>Postal ID</option><option>Other government ID</option>
+      </select>
+      <label for="parIdNo">ID number</label><input id="parIdNo" autocomplete="off">
+      <label for="parIdImg">Photo of the parent / guardian ID</label><input id="parIdImg" type="file" accept="image/*">
+      <label class="age-check"><input type="checkbox" id="parOk"><span>I am the parent or legal guardian, the ID above is mine, and I allow this person to use an Aurex Prime account.</span></label>
+      <p class="auth-err" id="parErr" role="alert"></p>
+      <button class="auth-btn" type="submit">Confirm &amp; continue</button>
+      <button type="button" class="age-back" id="parBack">Back</button>
+    </form>
+
+    <div id="authMain" hidden>
+    <form id="inForm" novalidate>
+      <label for="inId">Username, mobile number, or email</label><input id="inId" placeholder="Username, mobile number, or email" autocomplete="username">
+      <label for="inPw">Password</label><input id="inPw" type="password" placeholder="Password" autocomplete="current-password">
+      <button type="button" class="auth-link" id="fpOpen">Forgot password?</button>
+      <p class="auth-err" id="inErr" role="alert"></p>
+      <button class="auth-btn" type="submit">Sign in</button>
+    </form>
+    <form id="fpForm" novalidate hidden>
+      <div id="fpStep1">
+        <label for="fpId">Username, mobile number, or email</label>
+        <input id="fpId" placeholder="Username, mobile number, or email" autocomplete="username">
+      </div>
+      <div id="fpStep2" hidden>
+        <div class="fp-demo" id="fpInfo"></div>
+        <label for="fpCode">6-digit code</label>
+        <input id="fpCode" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code">
+        <label for="fpPw">New password (8+ characters)</label>
+        <input id="fpPw" type="password" placeholder="New password" autocomplete="new-password">
+        <label for="fpPw2">Confirm new password</label>
+        <input id="fpPw2" type="password" placeholder="Confirm new password" autocomplete="new-password">
+      </div>
+      <p class="auth-err" id="fpErr" role="alert"></p>
+      <button class="auth-btn" type="submit" id="fpBtn">Send code</button>
+      <button type="button" class="age-back" id="fpResend" hidden>Resend code</button>
+      <button type="button" class="age-back" id="fpBack">Back to sign in</button>
+    </form>
+    <form id="upForm" novalidate hidden>
+      <div class="su-row">
+        <input id="upFirst" placeholder="First name" autocomplete="given-name" aria-label="First name">
+        <input id="upLast" placeholder="Last name" autocomplete="family-name" aria-label="Last name">
+      </div>
+      <input id="upId" placeholder="Mobile number or email" autocomplete="username" aria-label="Mobile number or email">
+      <input id="upPw" type="password" placeholder="New password (8+ characters)" autocomplete="new-password" aria-label="New password">
+      <input id="upPw2" type="password" placeholder="Confirm new password" autocomplete="new-password" aria-label="Confirm new password">
+      <div class="su-bday">Birthday <span class="su-help" title="Your birthday confirms you are 18 or older. If you are under 18, a parent or guardian must confirm with a valid ID.">?</span></div>
+      <div class="su-bd">
+        <select id="upMonth" aria-label="Month"><option value="">Month</option></select>
+        <select id="upDay" aria-label="Day"><option value="">Day</option></select>
+        <select id="upYear" aria-label="Year"><option value="">Year</option></select>
+      </div>
+      <p class="auth-err" id="upErr" role="alert"></p>
+      <button class="auth-go" type="submit">Sign Up</button>
+    </form>
+    <p class="age-badge" id="ageBadge"></p>
+    </div>
+  </dialog>
+
+  <!-- Shopping Cart Drawer / Modal -->
+  <div class="cart-overlay" id="cartOverlay">
+    <div class="cart-drawer">
+      <div class="cart-drawer-header">
+        <h3>Your Shopping Cart</h3>
+        <button class="close-cart-btn" id="closeCartBtn">&times;</button>
+      </div>
+      <div class="cart-drawer-body" id="cartDrawerBody">
+        <!-- Cart items injected here -->
+      </div>
+      <div class="cart-drawer-footer">
+        <div class="cart-total">
+          <span>Total:</span>
+          <span id="cartDrawerTotal">₱0.00</span>
+        </div>
+        <div class="cart-actions-row">
+          <button class="clear-cart-btn" id="clearCartBtn">Clear</button>
+          <button class="checkout-drawer-btn" onclick="window.location.href='checkout.html'">Proceed to Checkout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="hero" id="home">
+    <h1>Premium PC Parts &amp; Accessories</h1>
+    <p>Discover quality components and gaming accessories designed to help you build your dream setup.</p>
+  </section>
+
+  <main>
+    <!-- Live Search & Price Range Section -->
+    <section class="search-section">
+      <div class="search-bar-wrapper">
+        <div class="search-container">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search products (e.g., keyboard, motherboard, gpu, headset, chair)..."
+            autocomplete="off"
+          >
+          <div id="searchResults" class="search-results"></div>
+        </div>
+
+        <div class="price-filter-container">
+          <select id="priceFilter" class="price-filter-select">
+            <option value="all">💰 All Prices</option>
+            <option value="0-2000">Under ₱2,000</option>
+            <option value="2000-10000">₱2,000 - ₱10,000</option>
+            <option value="10000-30000">₱10,000 - ₱30,000</option>
+            <option value="30000-999999">Over ₱30,000</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- All Featured Products Section -->
+    <section id="products" class="products-section">
+      <h2>Featured Products</h2>
+      <div class="product-slider-wrapper">
+        <button class="slider-btn prev" id="slideLeft">&#10094;</button>
+        <div class="product-grid" id="productGrid">
+          <div class="product-card">
+            <a href="keyboard.html" class="product-link">
+              <div class="product-image-container">
+                <img src="F1.jpg" alt="Mechanical Gaming Keyboard" class="product-img">
+              </div>
+            </a>
+          </div>
+
+          <div class="product-card">
+            <a href="gpu.html" class="product-link">
+              <div class="product-image-container">
+                <img src="F2.jpg" alt="RTX 4080 Graphics Card" class="product-img">
+              </div>
+            </a>
+          </div>
+
+          <div class="product-card">
+            <a href="headset.html" class="product-link">
+              <div class="product-image-container">
+                <img src="F3.jpg" alt="Titan Gaming Headset" class="product-img">
+              </div>
+            </a>
+          </div>
+
+          <div class="product-card">
+            <a href="motherboard.html" class="product-link">
+              <div class="product-image-container">
+                <img src="F4.jpg" alt="Z790 Motherboard" class="product-img">
+              </div>
+            </a>
+          </div>
+
+          <div class="product-card">
+            <a href="cases.html" class="product-link">
+              <div class="product-image-container">
+                <img src="F5.jpg" alt="Gaming PC Case" class="product-img">
+              </div>
+            </a>
+          </div>
+
+          <div class="product-card">
+            <a href="monitor.html" class="product-link">
+              <div class="product-image-container">
+                <img src="F6.jpg" alt="Gaming Monitor" class="product-img">
+              </div>
+            </a>
+          </div>
+
+          <div class="product-card">
+            <a href="mousepad.html" class="product-link">
+              <div class="product-image-container">
+                <img src="F7.jpg" alt="Gaming Mouse Pad" class="product-img">
+              </div>
+            </a>
+          </div>
+
+          <div class="product-card">
+            <a href="mouse.html" class="product-link">
+              <div class="product-image-container">
+                <img src="F8.jpg" alt="Gaming Mouse" class="product-img">
+              </div>
+            </a>
+          </div>
+
+          <div class="product-card">
+            <a href="ssd.html" class="product-link">
+              <div class="product-image-container">
+                <img src="F9.jpg" alt="NVMe SSD" class="product-img">
+              </div>
+            </a>
+          </div>
+
+          <div class="product-card">
+            <a href="speaker.html" class="product-link">
+              <div class="product-image-container">
+                <img src="F10.jpg" alt="Desktop Gaming Speakers" class="product-img">
+              </div>
+            </a>
+          </div>
+
+          <div class="product-card">
+            <a href="cpuamd.html" class="product-link">
+              <div class="product-image-container">
+                <img src="F11.avif" alt="AMD Ryzen Processor" class="product-img">
+              </div>
+            </a>
+          </div>
+
+          <div class="product-card">
+            <a href="cpuintel.html" class="product-link">
+              <div class="product-image-container">
+                <img src="F12.avif" alt="Intel Core Processor" class="product-img">
+              </div>
+            </a>
+          </div>
+
+          <div class="product-card">
+            <a href="webcam.html" class="product-link">
+              <div class="product-image-container">
+                <img src="F13.jpg" alt="HD Streaming Webcam" class="product-img">
+              </div>
+            </a>
+          </div>
+
+          <div class="product-card">
+            <a href="gaming-chair.html" class="product-link">
+              <div class="product-image-container">
+                <img src="F14.jpg" alt="Ergonomic Gaming Chair" class="product-img">
+              </div>
+            </a>
+          </div>
+
+          <div class="product-card">
+            <a href="cpu-cooler.html" class="product-link">
+              <div class="product-image-container">
+                <img src="F15.avif" alt="AIO Liquid CPU Cooler" class="product-img">
+              </div>
+            </a>
+          </div>
+        </div>
+        <button class="slider-btn next" id="slideRight">&#10095;</button>
+      </div>
+    </section>
+
+    <!-- Complete PC Builds Section (Plug &amp; Play) -->
+    <section id="pc-builds" class="pcb-section">
+      <h2>Complete PC Builds</h2>
+      <p class="pcb-sub">Fully assembled and tested PCs. Just plug in and start.</p>
+
+      <div class="pcb-toolbar">
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Each build is assembled, tested and ready to use.</span>
+        <button class="pcb-view-cart" id="pcbViewCart">🛒 View My Cart</button>
+      </div>
+
+      <div id="pcbGrid"><noscript><p style="color:var(--text-muted)">Please enable JavaScript to see our PC builds.</p></noscript></div>
+    </section>
+
+    <div class="pcb-toast" id="pcbToast">Added to cart ✔</div>
+  </main>
+
+  <footer id="contact">
+    <h3>AUREX PRIME</h3>
+    <p>Email: aurexprime@gmail.com</p>
+    <p>Phone: +63 912 345 6789</p>
+    <p>Quezon City, Philippines</p>
+  </footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    /* --- 1. Shopping Cart Drawer & Sync Interface --- */
+    const cartToggleBtn = document.getElementById('cartToggleBtn');
+    const cartOverlay = document.getElementById('cartOverlay');
+    const closeCartBtn = document.getElementById('closeCartBtn');
+    const clearCartBtn = document.getElementById('clearCartBtn');
+
+    function syncCartDrawerUI() {
+        let cart = JSON.parse(localStorage.getItem('aurex_cart')) || 
+                   JSON.parse(localStorage.getItem('cartItems')) || [];
+        
+        const cartCount = document.getElementById('cartCount');
+        const cartDrawerBody = document.getElementById('cartDrawerBody');
+        const cartDrawerTotal = document.getElementById('cartDrawerTotal');
+
+        const totalQty = cart.reduce((sum, item) => sum + (item.quantity || item.qty || 1), 0);
+        if (cartCount) cartCount.textContent = totalQty;
+
+        if (!cartDrawerBody) return;
+        cartDrawerBody.innerHTML = '';
+
+        if (cart.length === 0) {
+            cartDrawerBody.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 2rem 0;">Your cart is empty.</p>';
+            if (cartDrawerTotal) cartDrawerTotal.textContent = '₱0.00';
+            return;
+        }
+
+        let grandTotal = 0;
+        cart.forEach((item, index) => {
+            const price = parseFloat(item.price) || 0;
+            const qty = item.quantity || item.qty || 1;
+            const itemTotal = price * qty;
+            grandTotal += itemTotal;
+
+            const row = document.createElement('div');
+            row.className = 'cart-item-row';
+            row.innerHTML = `
+                <div class="cart-item-info">
+                  <div>
+                    <div class="cart-item-title">${item.name || item.title}</div>
+                    <div style="font-size: 0.78rem; color: var(--text-muted);">Qty: ${qty} | ${item.variant || 'Standard'}</div>
+                  </div>
+                  <div class="cart-item-price">₱${itemTotal.toLocaleString('en-US', {minimumFractionDigits: 2})}</div>
+                </div>
+                <button class="remove-item-btn" onclick="removeCartItem(${index})" title="Remove item">&times;</button>
+            `;
+            cartDrawerBody.appendChild(row);
+        });
+
+        if (cartDrawerTotal) {
+            cartDrawerTotal.textContent = `₱${grandTotal.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+        }
+    }
+
+    window.removeCartItem = function(index) {
+        let cart = JSON.parse(localStorage.getItem('aurex_cart')) || JSON.parse(localStorage.getItem('cartItems')) || [];
+        cart.splice(index, 1);
+        localStorage.setItem('aurex_cart', JSON.stringify(cart));
+        localStorage.setItem('cartItems', JSON.stringify(cart));
+        syncCartDrawerUI();
+    };
+
+    if (cartToggleBtn && cartOverlay) {
+        cartToggleBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            syncCartDrawerUI();
+            cartOverlay.classList.add('open');
+        });
+    }
+
+    if (closeCartBtn && cartOverlay) {
+        closeCartBtn.addEventListener('click', () => { cartOverlay.classList.remove('open'); });
+        cartOverlay.addEventListener('click', (e) => {
+            if (e.target === cartOverlay) cartOverlay.classList.remove('open');
+        });
+    }
+
+    if (clearCartBtn) {
+        clearCartBtn.addEventListener('click', () => {
+            localStorage.removeItem('aurex_cart');
+            localStorage.removeItem('cartItems');
+            syncCartDrawerUI();
+        });
+    }
+
+    syncCartDrawerUI();
+
+
+    /* --- 2. Live Search & Price Filter Engine --- */
+    function initSearchEngine() {
+        const productsDatabase = [
+            { name: "Mechanical Gaming Keyboard", category: "Peripherals", url: "keyboard.html", price: 3500, keywords: ["keyboard", "mechanical", "keychron", "keys"] },
+            { name: "RTX 4080 Graphics Card", category: "GPU", url: "gpu.html", price: 75000, keywords: ["gpu", "graphics", "4080", "rtx", "nvidia"] },
+            { name: "Titan Gaming Headset", category: "Audio", url: "headset.html", price: 2800, keywords: ["headset", "titan", "audio", "headphones"] },
+            { name: "Z790 Motherboard", category: "Components", url: "motherboard.html", price: 14500, keywords: ["motherboard", "z790", "mobo", "intel"] },
+            { name: "Gaming PC Case", category: "Components", url: "cases.html", price: 4200, keywords: ["case", "pc case", "chassis", "tower"] },
+            { name: "Gaming Monitor", category: "Displays", url: "monitor.html", price: 12900, keywords: ["monitor", "display", "screen"] },
+            { name: "Gaming Mouse Pad", category: "Accessories", url: "mousepad.html", price: 450, keywords: ["mouse pad", "mousepad", "desk mat"] },
+            { name: "Gaming Mouse", category: "Peripherals", url: "mouse.html", price: 2200, keywords: ["mouse", "gaming mouse", "optical"] },
+            { name: "NVMe SSD Storage", category: "Storage", url: "ssd.html", price: 4500, keywords: ["ssd", "storage", "nvme", "m.2"] },
+            { name: "Desktop Gaming Speakers", category: "Audio", url: "speaker.html", price: 1800, keywords: ["speaker", "speakers", "audio", "soundbar", "desktop speakers"] },
+            { name: "AMD Ryzen Processor", category: "CPU", url: "cpuamd.html", price: 18500, keywords: ["cpuamd", "amd", "ryzen", "processor", "cpu", "5800x", "7800x3d"] },
+            { name: "Intel Core Processor", category: "CPU", url: "cpuintel.html", price: 19500, keywords: ["cpuintel", "intel", "core", "i7", "i9", "processor", "cpu"] },
+            { name: "HD Streaming Webcam", category: "Peripherals", url: "webcam.html", price: 3200, keywords: ["webcam", "camera", "streaming", "4k webcam", "video"] },
+            { name: "Ergonomic Gaming Chair", category: "Furniture", url: "gaming-chair.html", price: 8900, keywords: ["gaming chair", "chair", "ergonomic", "seat", "desk chair"] },
+            { name: "AIO Liquid CPU Cooler", category: "Components", url: "cpu-cooler.html", price: 5500, keywords: ["cpu cooler", "cooler", "liquid cooling", "aio", "fan", "heatsink", "Aio liquid cpu cooler"] }
+        ];
+
+        const searchInput = document.getElementById('searchInput');
+        const searchResults = document.getElementById('searchResults');
+        const priceFilter = document.getElementById('priceFilter');
+        let selectedIndex = -1;
+
+        if (!searchInput || !searchResults || !priceFilter) return;
+
+        function filterProducts() {
+            const query = searchInput.value.toLowerCase().trim();
+            const priceRange = priceFilter.value;
+
+            return productsDatabase.filter(product => {
+                const matchesQuery = !query || 
+                    product.name.toLowerCase().includes(query) || 
+                    product.category.toLowerCase().includes(query) || 
+                    product.keywords.some(keyword => keyword.toLowerCase().includes(query));
+
+                let matchesPrice = true;
+                if (priceRange !== 'all') {
+                    const [min, max] = priceRange.split('-').map(Number);
+                    matchesPrice = product.price >= min && product.price <= max;
+                }
+
+                return matchesQuery && matchesPrice;
+            });
+        }
+
+        function renderResults(results) {
+            const hasQuery = searchInput.value.trim().length > 0;
+            const hasPriceFilter = priceFilter.value !== 'all';
+
+            if ((results.length === 0) || (!hasQuery && !hasPriceFilter)) {
+                searchResults.innerHTML = '';
+                searchResults.classList.remove('active');
+                return;
+            }
+
+            let html = '';
+            results.forEach((product, index) => {
+                const selectedClass = index === selectedIndex ? 'selected' : '';
+                html += `
+                    <div class="search-item ${selectedClass}">
+                        <a href="${product.url}" style="display: flex; justify-content: space-between; width: 100%; text-decoration: none; color: inherit; align-items: center;">
+                            <span><strong>${product.name}</strong> <span style="font-size: 0.8rem; color: var(--text-muted);">[${product.category}]</span></span> 
+                            <span style="color: var(--accent); font-weight: 600; font-size: 0.9rem;">₱${product.price.toLocaleString()}</span>
+                        </a>
+                    </div>`;
+            });
+            
+            searchResults.innerHTML = html;
+            searchResults.classList.add('active');
+        }
+
+        searchInput.addEventListener('input', function() {
+            selectedIndex = -1;
+            const filtered = filterProducts();
+            renderResults(filtered);
+        });
+
+        priceFilter.addEventListener('change', function() {
+            selectedIndex = -1;
+            const filtered = filterProducts();
+            renderResults(filtered);
+        });
+
+        searchInput.addEventListener('keydown', function(e) {
+            const items = searchResults.querySelectorAll('.search-item');
+            if (items.length === 0) return;
+
+            if (e.key === 'ArrowDown') {
+                selectedIndex = (selectedIndex + 1) % items.length;
+                updateSelection(items);
+                e.preventDefault();
+            } else if (e.key === 'ArrowUp') {
+                selectedIndex = (selectedIndex - 1 + items.length) % items.length;
+                updateSelection(items);
+                e.preventDefault();
+            } else if (e.key === 'Enter' && selectedIndex >= 0) {
+                const link = items[selectedIndex].querySelector('a');
+                if (link) link.click();
+                e.preventDefault();
+            }
+        });
+
+        function updateSelection(items) {
+            items.forEach((item, index) => {
+                if (index === selectedIndex) {
+                    item.classList.add('selected');
+                } else {
+                    item.classList.remove('selected');
+                }
+            });
+        }
+
+        document.addEventListener('click', function(e) {
+            const wrapper = document.querySelector('.search-bar-wrapper');
+            if (wrapper && !wrapper.contains(e.target)) {
+                searchResults.classList.remove('active');
+            }
+        });
+    }
+
+    initSearchEngine();
+
+
+    /* --- 3. Product Slider Controls --- */
+    const productGrid = document.getElementById('productGrid');
+    const slideLeft = document.getElementById('slideLeft');
+    const slideRight = document.getElementById('slideRight');
+
+    if (productGrid && slideLeft && slideRight) {
+        slideLeft.addEventListener('click', () => {
+            productGrid.scrollBy({ left: -300, behavior: 'smooth' });
+        });
+        slideRight.addEventListener('click', () => {
+            productGrid.scrollBy({ left: 300, behavior: 'smooth' });
+        });
+    }
+
+
+    /* --- 5a. Account menu: changes with login state --- */
+    const PAGES = { login: 'index.html', signup: 'index.html', account: 'profile.html', orders: 'track.html', admin: 'admin.html' };
+    const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const loggedInUser = () => {
+        const u = (localStorage.getItem('aurex_logged_in_user') || localStorage.getItem('Aurex_logged_in_user') || '').trim();
+        return (!u || u.toLowerCase() === 'guest') ? null : u;
+    };
+    function renderUserMenu() {
+        const dd = document.getElementById('userDropdown'), btn = document.getElementById('userMenuBtn');
+        if (!dd || !btn) return;
+        const u = loggedInUser();
+        if (!u) {
+            btn.textContent = '☰ Menu';
+            dd.innerHTML = `<div class="menu-head"><div><strong>Welcome to Aurex Prime</strong><span>Sign in to track orders and check out faster.</span></div></div>
+                <a href="${PAGES.login}" data-auth="signin">Sign in</a>
+                <a href="${PAGES.signup}" class="menu-cta" data-auth="signup">Sign up</a>
+                <a href="${PAGES.orders}">Track my order</a>
+                <a href="${PAGES.admin}">Admin login</a>`;
+            return;
+        }
+        let rec = {}, prof = {};
+        try { rec = (JSON.parse(localStorage.getItem('aurex_users')) || []).find(x => x.user.toLowerCase() === u.toLowerCase()) || {}; } catch (e) {}
+        try { prof = JSON.parse(localStorage.getItem('aurex_profile_' + u.toLowerCase())) || {}; } catch (e) {}
+        const name = prof.fullName || rec.name || u;
+        const avatar = rec.avatar || 'https://api.dicebear.com/7.x/bottts/svg?seed=' + encodeURIComponent(u);
+        const isAdmin = u.toLowerCase() === 'admin' || rec.role === 'admin' || rec.isAdmin === true;
+        btn.textContent = '☰ Menu';   // the name is shown inside the dropdown instead
+        dd.innerHTML = `<div class="menu-head"><img src="${esc(avatar)}" alt=""><div><strong>${esc(name)}</strong><span>@${esc(u)}</span></div></div>
+            <a href="${PAGES.account}">My account</a>
+            <a href="${PAGES.orders}">My orders</a>
+            <a href="${PAGES.admin}">${isAdmin ? 'Admin dashboard' : 'Admin login'}</a>
+            <a href="#" id="menuLogout">Log out</a>`;
+    }
+    document.getElementById('userDropdown')?.addEventListener('click', e => {
+        if (e.target.id !== 'menuLogout') return;
+        e.preventDefault();
+        localStorage.removeItem('aurex_logged_in_user');
+        localStorage.removeItem('Aurex_logged_in_user');
+        renderUserMenu();
+        userDropdown.classList.remove('active');
+    });
+    renderUserMenu();
+    window.addEventListener('storage', renderUserMenu);
+    window.addEventListener('pageshow', renderUserMenu);
+
+    /* --- 5b. Sign in / Sign up pop-up --- */
+    const $a = id => document.getElementById(id);
+    const authDlg = $a('authDlg');
+    let afterAuth = null;
+    /* same starter accounts as log in.html, so they can sign in here even if that page was never opened */
+    const defaultUsers = [
+        { user: "cris panes", pass: "chikchik123", contact: "crispanes@gmail.com", name: "Cris Panes" },
+        { user: "john rey", pass: "frishlyn213", contact: "johnxrey@gmail.com", name: "John Rey" },
+        { user: "arpe eneluna", pass: "06302008", contact: "arpehieeneluna@gmail.com", name: "Arpe Eneluna" }
+    ];
+    const getUsers = () => {
+        try {
+            const stored = JSON.parse(localStorage.getItem('aurex_users'));
+            if (stored) return stored;
+        } catch (e) {}
+        localStorage.setItem('aurex_users', JSON.stringify(defaultUsers));
+        return defaultUsers.slice();
+    };
+    const safeNext = n => (n && /^[\w .\-]+\.html$/.test(n)) ? n : null;
+
+    /* ---------- Age check: done once, on the sign up form (birthday). Under 18 needs a parent / guardian ID. ---------- */
+    const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    let ageState = null;      // { dob:'YYYY-MM-DD', age:n, parent:{...}|null } set while signing up
+    let pendingSignup = false;
+    let authMode = 'signin';  // 'signin' | 'signup' | 'forgot'
+    (function fillSignupSelects() {
+        const d = $a('upDay'), m = $a('upMonth'), y = $a('upYear'), now = new Date().getFullYear();
+        MONTHS.forEach((n, i) => m.add(new Option(n, i + 1)));
+        for (let i = 1; i <= 31; i++) d.add(new Option(i, i));
+        for (let i = now; i >= now - 110; i--) y.add(new Option(i, i));
+    })();
+    function calcAge(dob) {   // dob = 'YYYY-MM-DD'
+        const [y, m, d] = dob.split('-').map(Number), t = new Date();
+        let a = t.getFullYear() - y;
+        if (t.getMonth() + 1 < m || (t.getMonth() + 1 === m && t.getDate() < d)) a--;
+        return a;
+    }
+    const AUTH_TEXT = {
+        signin: ['Sign In', 'Welcome back to Aurex Prime.'],
+        signup: ['Sign Up', 'It’s quick and easy.'],
+        forgot: ['Reset password', 'We’ll send a code to confirm it’s you.']
+    };
+    function showStep(step) {   // 'main' | 'parent'
+        $a('parentForm').hidden = step !== 'parent';
+        $a('authMain').hidden = step !== 'main';
+        $a('authTabs').hidden = step === 'parent' || authMode === 'forgot';
+        authDlg.classList.toggle('is-parent', step === 'parent');
+        $a('authTitle').textContent = step === 'parent' ? 'Parent / guardian confirmation' : AUTH_TEXT[authMode][0];
+        $a('authSub').textContent = AUTH_TEXT[authMode][1];
+    }
+    function route() {
+        $a('ageBadge').textContent = (authMode === 'signup' && ageState) ? (ageState.age >= 18 ? 'Age verified: 18 or older' : 'Under 18: parent / guardian ID submitted') : '';
+        showStep('main');
+    }
+    function resetAgeGate() {
+        ageState = null; pendingSignup = false;
+        $a('parentForm').reset(); $a('parErr').textContent = '';
+        route();
+    }
+    /* shrink the ID photo so it fits in browser storage */
+    function readIdPhoto(file) {
+        return new Promise((resolve, reject) => {
+            const fr = new FileReader();
+            fr.onerror = () => reject();
+            fr.onload = () => {
+                const img = new Image();
+                img.onerror = () => reject();
+                img.onload = () => {
+                    const k = Math.min(1, 900 / Math.max(img.width, img.height));
+                    const c = document.createElement('canvas');
+                    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+                    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                    resolve(c.toDataURL('image/jpeg', 0.65));
+                };
+                img.src = fr.result;
+            };
+            fr.readAsDataURL(file);
+        });
+    }
+    $a('parBack').addEventListener('click', resetAgeGate);
+    $a('parentForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const err = t => $a('parErr').textContent = t;
+        const name = $a('parName').value.trim(), type = $a('parIdType').value, no = $a('parIdNo').value.trim(),
+              file = $a('parIdImg').files[0], ok = $a('parOk').checked;
+        if (name.length < 3 || !/\s/.test(name)) return err('Enter the parent / guardian full name.');
+        if (!type) return err('Choose the type of ID.');
+        if (no.replace(/[\s-]/g, '').length < 5) return err('Enter the ID number shown on the ID.');
+        if (!file) return err('Upload a clear photo of the parent / guardian ID.');
+        if (!/^image\//.test(file.type)) return err('The ID must be an image file (JPG or PNG).');
+        if (!ok) return err('The parent / guardian must tick the confirmation box.');
+        err('');
+        let img;
+        try { img = await readIdPhoto(file); } catch (x) { return err('We could not read that image. Try another photo.'); }
+        ageState.parent = { name, idType: type, idNumber: no, idImage: img, submittedAt: new Date().toISOString() };
+        pendingSignup = false; showStep('main'); completeSignup();
+    });
+    /* sign in: accounts made as a minor must carry their parent / guardian ID */
+    function ageProblem(u) {
+        if (u.minor && !u.parent) return 'This account needs a parent / guardian ID confirmation.';
+        return '';
+    }
+    function saveAgeOnUser(u, users) {   // remembers the verified age (and parent ID for minors) on the account
+        u.dob = ageState.dob;
+        if (ageState.age < 18) { u.minor = true; if (ageState.parent) u.parent = ageState.parent; }
+        else { u.minor = false; }
+        localStorage.setItem('aurex_users', JSON.stringify(users));
+    }
+
+    function setAuthMode(mode) {
+        authMode = (mode === 'signup' || mode === 'forgot') ? mode : 'signin';
+        $a('inForm').hidden = authMode !== 'signin'; $a('upForm').hidden = authMode !== 'signup'; $a('fpForm').hidden = authMode !== 'forgot';
+        $a('tabIn').setAttribute('aria-selected', authMode === 'signin'); $a('tabUp').setAttribute('aria-selected', authMode === 'signup');
+        $a('inErr').textContent = $a('upErr').textContent = $a('fpErr').textContent = '';
+        if (authMode === 'forgot') fpReset();
+        route();
+    }
+    function openAuth(mode, next, note) {
+        afterAuth = safeNext(next);
+        $a('authNote').textContent = note || '';
+        authMode = mode === 'signup' ? 'signup' : 'signin';
+        resetAgeGate();
+        setAuthMode(mode);
+        if (!authDlg.open) authDlg.showModal();
+        $a(authMode === 'signup' ? 'upFirst' : 'inId').focus();
+    }
+    function finishAuth(user, fallbackNext) {
+        localStorage.setItem('aurex_logged_in_user', user);
+        renderUserMenu();
+        authDlg.close();
+        const go = afterAuth || fallbackNext;
+        if (go) location.href = go;
+    }
+    $a('tabIn').addEventListener('click', () => setAuthMode('signin'));
+    $a('tabUp').addEventListener('click', () => setAuthMode('signup'));
+    $a('authClose').addEventListener('click', () => authDlg.close());
+    authDlg.addEventListener('close', () => { ageState = null; pendingSignup = false; fpState = null; ['inForm','upForm','fpForm'].forEach(id => $a(id).reset()); });
+    authDlg.addEventListener('click', e => { if (e.target === authDlg) authDlg.close(); });
+
+    const findUser = raw => {
+        const id = raw.trim().toLowerCase(), idPhone = id.replace(/[\s\-()]/g, '');
+        return getUsers().find(x => x.user.toLowerCase() === id || (x.contact || '').toLowerCase() === id || (x.contact || '') === idPhone || (x.phone || '') === idPhone);
+    };
+    $a('inForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const u = findUser($a('inId').value), pw = $a('inPw').value;
+        if (!u || !u.pass || u.pass !== pw) return $a('inErr').textContent = 'Wrong username, mobile number, email or password.';
+        const problem = ageProblem(u);
+        if (problem) return $a('inErr').textContent = problem;
+        e.target.reset();
+        finishAuth(u.user);
+    });
+
+    /* ---------- Forgot password: code check, then new password (same delivery settings as verification in My Account) ---------- */
+    const VCFG = window.AUREX_VERIFY || {}, EMAILJS = VCFG.emailjs || {};
+    const EMAIL_LIVE = !!(EMAILJS.serviceId && EMAILJS.templateId && EMAILJS.publicKey), SMS_LIVE = !!VCFG.smsEndpoint;
+    const CODE_TTL = (VCFG.codeMinutes || 5) * 60 * 1000, MAX_TRIES = 5;
+    let fpState = null;   // { user, kind, target, code, exp, tries }
+    const maskT = (k, v) => k === 'email' ? v.split('@')[0].slice(0, 2) + '***@' + v.split('@')[1] : v.slice(0, 4) + '***' + v.slice(-3);
+    const genCode = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(a[0] % 1e6).padStart(6, '0'); };
+    async function sendReset(kind, target, name, code) {   // true = really sent, false = demo mode
+        const mins = Math.round(CODE_TTL / 60000);
+        if (kind === 'email' && EMAIL_LIVE) {
+            const r = await fetch('https://api.emailjs.com/api/v1.0/email/send', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ service_id: EMAILJS.serviceId, template_id: EMAILJS.templateId, user_id: EMAILJS.publicKey,
+                    template_params: { to_email: target, to_name: name, code, minutes: mins, site_name: 'Aurex Prime' } }) });
+            if (!r.ok) throw new Error('email');
+            return true;
+        }
+        if (kind === 'phone' && SMS_LIVE) {
+            const r = await fetch(VCFG.smsEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phone: target, message: 'Your Aurex Prime password reset code is ' + code + '. It expires in ' + mins + ' minutes. Never share it.' }) });
+            if (!r.ok) throw new Error('sms');
+            return true;
+        }
+        return false;
+    }
+    function fpReset() {
+        fpState = null;
+        $a('fpStep1').hidden = false; $a('fpStep2').hidden = true; $a('fpResend').hidden = true;
+        $a('fpBtn').textContent = 'Send code';
+        ['fpId','fpCode','fpPw','fpPw2'].forEach(id => $a(id).value = '');
+    }
+    async function fpSend() {
+        const err = t => $a('fpErr').textContent = t, u = findUser($a('fpId').value);
+        if (!$a('fpId').value.trim()) return err('Enter your username, mobile number or email.');
+        if (!u) return err('We couldn’t find an account with that username, mobile number or email.');
+        const email = /^\S+@\S+\.\S+$/.test(u.contact || '') ? u.contact : '', phone = u.phone && u.phone !== 'Not set' ? u.phone : (/^\+?\d{7,15}$/.test(u.contact || '') ? u.contact : '');
+        const kind = email ? 'email' : (phone ? 'phone' : ''), target = email || phone;
+        if (!kind) return err('This account has no email or mobile number to send a code to.');
+        err('');
+        const code = genCode();
+        $a('fpBtn').disabled = true;
+        try {
+            const real = await sendReset(kind, target, u.name || u.user, code);
+            fpState = { user: u.user, kind, target, code, exp: Date.now() + CODE_TTL, tries: 0 };
+            $a('fpInfo').innerHTML = real ? 'We sent a 6-digit code to <b>' + esc(maskT(kind, target)) + '</b>. It expires in ' + Math.round(CODE_TTL / 60000) + ' minutes.'
+                : 'Demo mode: no message is sent. Your code is <b>' + code + '</b>.';
+            $a('fpStep1').hidden = true; $a('fpStep2').hidden = false; $a('fpResend').hidden = false;
+            $a('fpBtn').textContent = 'Reset password';
+            $a('fpCode').focus();
+        } catch (x) { err('We could not send the code. Please try again.'); }
+        $a('fpBtn').disabled = false;
+    }
+    $a('fpOpen').addEventListener('click', () => { setAuthMode('forgot'); $a('fpId').value = $a('inId').value.trim(); $a('fpId').focus(); });
+    $a('fpBack').addEventListener('click', () => setAuthMode('signin'));
+    $a('fpResend').addEventListener('click', () => { if (fpState) $a('fpId').value = fpState.user; fpSend(); });
+    $a('fpForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!fpState) return fpSend();
+        const err = t => $a('fpErr').textContent = t, code = $a('fpCode').value.trim(), pw = $a('fpPw').value, pw2 = $a('fpPw2').value;
+        if (Date.now() > fpState.exp) { fpState = null; return err('That code expired. Tap “Resend code”.'); }
+        if (++fpState.tries > MAX_TRIES) { fpState = null; return err('Too many wrong tries. Tap “Resend code” to get a new one.'); }
+        if (code !== fpState.code) return err('That code is not right. Check it and try again.');
+        if (pw.length < 8) return err('Password must be at least 8 characters.');
+        if (pw !== pw2) return err('Passwords don’t match.');
+        const users = getUsers(), u = users.find(x => x.user === fpState.user);
+        if (!u) return err('Account not found.');
+        u.pass = pw;
+        localStorage.setItem('aurex_users', JSON.stringify(users));
+        const name = u.user;
+        setAuthMode('signin');
+        $a('authNote').textContent = 'Password updated. Sign in with your new password.';
+        $a('inId').value = name; $a('inPw').focus();
+    });
+
+    /* live typo check on the confirm-password box */
+    function checkPwMatch() {
+        const a = $a('upPw').value, b = $a('upPw2').value, bad = b !== '' && a !== b;
+        $a('upPw2').classList.toggle('bad', bad);
+        $a('upErr').textContent = bad ? 'Passwords don’t match.' : ($a('upErr').textContent === 'Passwords don’t match.' ? '' : $a('upErr').textContent);
+    }
+    $a('upPw').addEventListener('input', () => { if ($a('upPw2').value) checkPwMatch(); });
+    $a('upPw2').addEventListener('input', checkPwMatch);
+
+    function completeSignup() {
+        const first = $a('upFirst').value.trim(), last = $a('upLast').value.trim(), idRaw = $a('upId').value.trim();
+        const pw = $a('upPw').value, users = getUsers(), err = t => $a('upErr').textContent = t;
+        const isEmail = /^\S+@\S+\.\S+$/.test(idRaw);
+        const contact = isEmail ? idRaw.toLowerCase() : idRaw.replace(/[\s\-()]/g, '');
+        if (!isEmail && !/^\+?\d{7,15}$/.test(contact)) return err('Enter a valid mobile number or email address.');
+        if (users.some(x => (x.contact || '').toLowerCase() === contact)) return err('That ' + (isEmail ? 'email' : 'number') + ' already has an account. Sign in instead.');
+        if (ageState.age < 18 && !ageState.parent) {
+            pendingSignup = true;
+            $a('parentWarn').textContent = 'You are ' + ageState.age + ' years old. A parent or guardian must confirm with a valid ID, otherwise you cannot sign up.';
+            return showStep('parent');
+        }
+        /* username is made from the name (first.last), with a number added if it is taken */
+        let base = (first + '.' + last).toLowerCase().replace(/[^a-z0-9.]/g, '').slice(0, 18) || 'user', user = base, n = 1;
+        while (users.some(x => x.user.toLowerCase() === user)) user = base + (++n);
+        const name = first + ' ' + last;
+        const nu = { user, pass: pw, contact, name, phone: isEmail ? '' : contact, avatar: '' };
+        users.push(nu);
+        saveAgeOnUser(nu, users);
+        localStorage.setItem('aurex_profile_' + user, JSON.stringify({ fullName: name, email: isEmail ? contact : '' }));
+        $a('upForm').reset(); $a('upPw2').classList.remove('bad');
+        finishAuth(user, PAGES.account);   /* new accounts go to the profile page to add an address and verify */
+    }
+    $a('upForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const first = $a('upFirst').value.trim(), last = $a('upLast').value.trim(), idRaw = $a('upId').value.trim(),
+              pw = $a('upPw').value, pw2 = $a('upPw2').value,
+              m = +$a('upMonth').value, d = +$a('upDay').value, y = +$a('upYear').value, err = t => $a('upErr').textContent = t;
+        if (!first || !last || !idRaw || !pw || !pw2) return err('Fill in all fields.');
+        if (!/^[\p{L}][\p{L}\s.'\-]*$/u.test(first) || !/^[\p{L}][\p{L}\s.'\-]*$/u.test(last)) return err('Enter your real first and last name.');
+        if (pw.length < 8) return err('Password must be at least 8 characters.');
+        if (pw !== pw2) { $a('upPw2').classList.add('bad'); $a('upPw2').focus(); return err('Passwords don’t match.'); }
+        if (!m || !d || !y) return err('Please choose your birthday.');
+        const dt = new Date(y, m - 1, d);
+        if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return err('That birthday does not exist. Please check it.');
+        if (dt > new Date()) return err('Your birthday cannot be in the future.');
+        err('');
+        const dob = y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        const old = ageState;
+        ageState = { dob, age: calcAge(dob), parent: (old && old.dob === dob) ? old.parent : null };
+        completeSignup();
+    });
+
+    /* Open the pop-up from menu buttons, and guard pages that need an account */
+    document.addEventListener('click', e => {
+        const t = e.target.closest('[data-auth]');
+        if (t) { e.preventDefault(); userDropdown.classList.remove('active'); return openAuth(t.dataset.auth); }
+        const a = e.target.closest('a[href="track.html"], a[href="checkout.html"]');
+        if (a && !loggedInUser()) {
+            e.preventDefault(); userDropdown.classList.remove('active');
+            const href = a.getAttribute('href');
+            openAuth('signin', href, href === 'track.html' ? 'Sign in to see your orders.' : 'Sign in to check out and track your order.');
+        }
+    });
+    /* Pages like track.html send guests back here with ?signin=1&next=track.html */
+    const qs = new URLSearchParams(location.search);
+    if (qs.get('signin')) {
+        if (loggedInUser()) { if (safeNext(qs.get('next'))) location.replace(qs.get('next')); }
+        else openAuth('signin', qs.get('next'), 'Sign in to continue.');
+    }
+
+    /* --- 5. Top Left Menu Toggle --- */
+    const userMenuBtn = document.getElementById('userMenuBtn');
+    const userDropdown = document.getElementById('userDropdown');
+    if (userMenuBtn && userDropdown) {
+        userMenuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            userDropdown.classList.toggle('active');
+        });
+        document.addEventListener('click', (e) => {
+            if (!userMenuBtn.contains(e.target) && !userDropdown.contains(e.target)) {
+                userDropdown.classList.remove('active');
+            }
+        });
+    }
+
+    // Auto-sync tuwing magbabago ang storage o maglo-load ang pahina
+    window.addEventListener('storage', syncCartDrawerUI);
+    window.addEventListener('pageshow', syncCartDrawerUI);
+});
+</script>
+<script src="builds-data.js"></script>
+<script src="builds-ui.js"></script>
+<script>
+/* Complete PC Builds: adds to the same cart storage the site already uses */
+document.addEventListener('DOMContentLoaded', () => {
+    const grid = document.getElementById('pcbGrid');
+    const viewCartBtn = document.getElementById('pcbViewCart');
+    const toast = document.getElementById('pcbToast');
+    let toastTimer;
+
+    function readCart() {
+        try {
+            return JSON.parse(localStorage.getItem('aurex_cart')) ||
+                   JSON.parse(localStorage.getItem('cartItems')) || [];
+        } catch (e) { return []; }
+    }
+
+    function saveCart(cart) {
+        localStorage.setItem('aurex_cart', JSON.stringify(cart));
+        localStorage.setItem('cartItems', JSON.stringify(cart));
+        // Triggers the existing cart badge/drawer sync without touching its code
+        window.dispatchEvent(new Event('storage'));
+    }
+
+    function showToast(msg) {
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    if (grid) {
+        grid.addEventListener('click', (e) => {
+            const btn = e.target.closest('.pcb-add-btn');
+            if (!btn) return;
+
+            const name = btn.dataset.name;
+            const price = parseFloat(btn.dataset.price);
+            const cart = readCart();
+            const existing = cart.find(item => (item.name || item.title) === name);
+
+            if (existing) {
+                existing.quantity = (existing.quantity || existing.qty || 1) + 1;
+                delete existing.qty;
+            } else {
+                cart.push({ id: btn.dataset.id, name: name, price: price, quantity: 1, variant: btn.dataset.variant || 'Complete Build' });
+            }
+
+            saveCart(cart);
+            showToast(name + ' added to cart ✔');
+        });
+    }
+
+    if (viewCartBtn) {
+        viewCartBtn.addEventListener('click', () => {
+            const cartBtn = document.getElementById('cartToggleBtn');
+            if (cartBtn) cartBtn.click();
+        });
+    }
+});
+</script>
+<script src="chat-support.js" defer></script>
+</body>
+</html>

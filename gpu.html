@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="view-mode.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aurex Prime | Hardware Showcase</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg:#0a0f1d;
+    --card:#121929;
+    --input:#162035;
+    --blue:#00d2ff;
+    --dark-blue:#0055ff;
+    --text:#fff;
+    --muted:#8e9bb0;
+    --border:#1e2a42;
+    --danger:#ef4444;
+    --radius:12px;
+    --transition:all .3s cubic-bezier(.4,0,.2,1);
+}
+
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html {
+    scroll-behavior:smooth;
+}
+
+body {
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+    line-height:1.5;
+    min-height:100vh;
+    overflow-x:hidden;
+}
+
+a {
+    color:inherit;
+    text-decoration:none;
+}
+
+button {
+    font-family:inherit;
+}
+
+/* NAVBAR */
+.navbar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+    padding:18px 4%;
+    background:rgba(10,15,29,.96);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    position:sticky;
+    top:0;
+    z-index:1000;
+    border-bottom:1px solid rgba(255,255,255,.05);
+}
+
+.logo-container {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-shrink:0;
+}
+
+.logo-icon {
+    width:28px;
+    height:28px;
+    background:linear-gradient(135deg,var(--blue),var(--dark-blue));
+    clip-path:polygon(25% 0,100% 0,75% 100%,0 100%);
+}
+
+.logo-text h2 {
+    font-size:1.2rem;
+    font-weight:800;
+    letter-spacing:1.5px;
+}
+
+.logo-text small {
+    display:block;
+    color:#3b82f6;
+    font-size:.65rem;
+    font-weight:700;
+    letter-spacing:1px;
+    margin-top:-2px;
+}
+
+nav {
+    display:flex;
+    align-items:center;
+}
+
+.nav-links {
+    display:flex;
+    align-items:center;
+    gap:2.2rem;
+    list-style:none;
+}
+
+.nav-links a {
+    color:var(--muted);
+    font-size:.95rem;
+    font-weight:500;
+    transition:var(--transition);
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color:var(--text);
+}
+
+.cart-btn {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:8px 14px;
+    background:var(--input);
+    border:1px solid var(--border);
+    border-radius:6px;
+    color:#fff;
+    cursor:pointer;
+    transition:var(--transition);
+    flex-shrink:0;
+}
+
+.cart-btn:hover {
+    border-color:var(--blue);
+    box-shadow:0 0 15px rgba(0,210,255,.15);
+}
+
+.cart-badge {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:22px;
+    height:22px;
+    padding:2px 7px;
+    background:#2563eb;
+    color:#fff;
+    font-size:.75rem;
+    font-weight:700;
+    border-radius:50px;
+}
+
+/* MAIN */
+.container {
+    width:100%;
+    max-width:1400px;
+    margin:auto;
+    padding:0 2rem;
+}
+
+.showcase-header {
+    text-align:center;
+    padding:55px 20px 35px;
+}
+
+.showcase-title {
+    font-size:2rem;
+    font-weight:800;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    margin-bottom:8px;
+}
+
+.showcase-subtitle {
+    color:var(--muted);
+    font-size:.95rem;
+}
+
+/* PRODUCTS */
+.product-feed-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+    gap:2rem;
+    padding-bottom:80px;
+}
+
+.product-card-wrapper {
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    transition:var(--transition);
+}
+
+.product-card-wrapper:hover {
+    transform:translateY(-8px);
+    border-color:var(--blue);
+    box-shadow:0 12px 30px rgba(0,210,255,.15);
+}
+
+.product-image-container {
+    position:relative;
+    width:100%;
+    aspect-ratio:1/1;
+    background:var(--input);
+    overflow:hidden;
+}
+
+.product-image-container img {
+    position:absolute;
+    top:50%;
+    left:50%;
+    width:100%;
+    height:100%;
+    max-width:calc(100% - 4rem);
+    max-height:calc(100% - 4rem);
+    object-fit:contain;
+    transform:translate(-50%,-50%);
+    filter:drop-shadow(0 10px 15px rgba(0,0,0,.5));
+    transition:transform .4s cubic-bezier(.4,0,.2,1);
+}
+
+.product-card-wrapper:hover .product-image-container img {
+    transform:translate(-50%,-50%) scale(1.08);
+}
+
+.product-details-bottom {
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    flex-grow:1;
+    padding:24px;
+    background:var(--card);
+    border-top:1px solid var(--border);
+}
+
+.product-info-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:15px;
+}
+
+.product-info-header h3 {
+    color:#fff;
+    font-size:1rem;
+    font-weight:700;
+}
+
+.product-info-header .price {
+    color:var(--blue);
+    font-size:1.1rem;
+    font-weight:700;
+    white-space:nowrap;
+}
+
+.product-description {
+    color:var(--muted);
+    font-size:.85rem;
+    line-height:1.5;
+}
+
+.product-card-actions {
+    display:flex;
+    gap:10px;
+    margin-top:5px;
+}
+
+.btn-action {
+    width:100%;
+    padding:10px 14px;
+    background:rgba(255,255,255,.05);
+    border:1px solid var(--border);
+    border-radius:6px;
+    color:#fff;
+    font-size:.8rem;
+    font-weight:600;
+    cursor:pointer;
+    transition:var(--transition);
+}
+
+.btn-action:hover {
+    background:var(--blue);
+    border-color:var(--blue);
+    color:#000;
+}
+
+.btn-action.added {
+    background:#22c55e;
+    border-color:#22c55e;
+    color:#fff;
+}
+
+/* CART MODAL */
+.modal-overlay {
+    position:fixed;
+    inset:0;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    background:rgba(0,0,0,.82);
+    backdrop-filter:blur(5px);
+    -webkit-backdrop-filter:blur(5px);
+    z-index:2000;
+}
+
+.modal-overlay.show {
+    display:flex;
+}
+
+.modal-content {
+    width:100%;
+    max-width:520px;
+    max-height:90vh;
+    overflow-y:auto;
+    padding:28px;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:0 20px 50px rgba(0,0,0,.6);
+    animation:modalOpen .25s ease;
+}
+
+@keyframes modalOpen {
+    from {
+        opacity:0;
+        transform:translateY(20px) scale(.97);
+    }
+    to {
+        opacity:1;
+        transform:translateY(0) scale(1);
+    }
+}
+
+.modal-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding-bottom:15px;
+    margin-bottom:15px;
+    border-bottom:1px solid var(--border);
+}
+
+.modal-header h2 {
+    font-size:1.25rem;
+}
+
+.close-btn {
+    background:none;
+    border:none;
+    color:var(--muted);
+    font-size:1.8rem;
+    line-height:1;
+    cursor:pointer;
+}
+
+.close-btn:hover {
+    color:#fff;
+}
+
+.cart-items-list {
+    max-height:280px;
+    overflow-y:auto;
+    margin-bottom:20px;
+}
+
+.empty-cart {
+    color:var(--muted);
+    text-align:center;
+    padding:20px;
+}
+
+.cart-item {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    padding:12px 0;
+    border-bottom:1px solid rgba(255,255,255,.05);
+}
+
+.cart-item-title {
+    color:#fff;
+    font-size:.85rem;
+    flex:1;
+    overflow:hidden;
+    white-space:nowrap;
+    text-overflow:ellipsis;
+}
+
+.cart-item-right {
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.cart-item-price {
+    color:var(--blue);
+    font-size:.85rem;
+    font-weight:600;
+    white-space:nowrap;
+}
+
+.remove-btn {
+    background:none;
+    border:none;
+    color:var(--danger);
+    font-size:1.2rem;
+    cursor:pointer;
+}
+
+.remove-btn:hover {
+    color:#ff7777;
+}
+
+.cart-total {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding-top:15px;
+    margin-bottom:20px;
+    border-top:1px solid var(--border);
+    font-size:1.2rem;
+    font-weight:800;
+}
+
+#cartTotalPrice {
+    color:var(--blue);
+}
+
+.checkout-actions {
+    display:flex;
+    gap:12px;
+}
+
+.btn-clear {
+    padding:12px 18px;
+    background:var(--input);
+    border:1px solid var(--border);
+    border-radius:6px;
+    color:var(--muted);
+    font-weight:600;
+    cursor:pointer;
+}
+
+.btn-clear:hover {
+    color:#fff;
+    border-color:var(--danger);
+}
+
+.btn-checkout {
+    flex:1;
+    padding:12px;
+    background:linear-gradient(135deg,var(--blue),var(--dark-blue));
+    border:none;
+    border-radius:6px;
+    color:#fff;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.btn-checkout:hover {
+    opacity:.9;
+}
+
+/* FOOTER */
+footer {
+    background:#080c17;
+    border-top:1px solid var(--border);
+    padding:35px 4% 20px;
+}
+
+.footer-content {
+    max-width:1400px;
+    margin:auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:30px;
+}
+
+.footer-brand {
+    font-size:1.1rem;
+    font-weight:800;
+    letter-spacing:1.5px;
+}
+
+.footer-contact {
+    color:var(--muted);
+    font-size:.85rem;
+    line-height:1.8;
+    text-align:right;
+}
+
+.footer-bottom {
+    max-width:1400px;
+    margin:25px auto 0;
+    padding-top:15px;
+    border-top:1px solid rgba(255,255,255,.05);
+    color:var(--muted);
+    font-size:.75rem;
+    text-align:center;
+}
+
+/* RESPONSIVE */
+@media(max-width:900px) {
+    .navbar {
+        flex-wrap:wrap;
+        justify-content:center;
+    }
+
+    .logo-container {
+        width:100%;
+        justify-content:center;
+    }
+
+    .nav-links {
+        gap:18px;
+    }
+}
+
+@media(max-width:600px) {
+    .container {
+        padding:0 15px;
+    }
+
+    .navbar {
+        padding:15px;
+    }
+
+    .nav-links {
+        gap:12px;
+        flex-wrap:wrap;
+        justify-content:center;
+    }
+
+    .nav-links a {
+        font-size:.8rem;
+    }
+
+    .showcase-header {
+        padding:35px 10px 25px;
+    }
+
+    .showcase-title {
+        font-size:1.5rem;
+    }
+
+    .product-feed-grid {
+        grid-template-columns:1fr;
+        gap:20px;
+    }
+
+    .modal-content {
+        padding:20px;
+    }
+
+    .checkout-actions {
+        flex-direction:column;
+    }
+
+    .footer-content {
+        flex-direction:column;
+    }
+
+    .footer-contact {
+        text-align:left;
+    }
+}
+</style>
+  <script src="header.js"></script>
+<style id="aurex-logo-css">
+.logo-container .site-logo{display:flex;align-items:center;text-decoration:none;line-height:0}
+.logo-container .site-logo img{height:60px;width:auto;max-width:100%;display:block;object-fit:contain}
+@media (max-width:720px){.logo-container .site-logo img{height:46px}}
+</style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo-container"><a href="index.html" class="site-logo"><img src="aurex-logo.png" alt="Aurex Prime - PC Parts &amp; Accessories"></a></div>
+
+    <nav>
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="product.html">Products</a></li>
+          <li><a href="about-us.html">About Us</a></li>
+          <li><a href="checkout.html">Checkout</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="track.html">My Orders</a></li>
+        </ul>
+    </nav>
+
+    <button class="cart-btn" id="cartModalBtn" type="button" aria-label="Open shopping cart">
+        <span>🛒</span>
+        <span id="cartCount" class="cart-badge">0</span>
+    </button>
+</header>
+
+<main class="container">
+    <section class="showcase-header">
+        <h1 class="showcase-title">Aurex Hardware GPU</h1>
+        <p class="showcase-subtitle">Browse product specs below • Add items directly to your cart</p>
+    </section>
+
+    <section class="product-feed-grid">
+
+        <!-- PRODUCT 1 -->
+        <article class="product-card-wrapper">
+            <div class="product-image-container">
+                <img src="GPU1.jpg"
+                     alt="NVIDIA GeForce RTX 4080 Super Graphics Card" loading="lazy">
+            </div>
+
+            <div class="product-details-bottom">
+                <div class="product-info-header">
+                    <h3>NVIDIA GeForce RTX 4080 Super Graphics Card</h3>
+                    <p class="price">₱30,129.99</p>
+                </div>
+
+                <p class="product-description">High-end graphics card featuring 16GB of GDDR6X memory and exceptional 4K gaming.</p>
+
+                <div class="product-card-actions">
+                    <button class="btn-action add-to-cart-btn"
+                            type="button"
+                            data-name="NVIDIA GeForce RTX 4080 Super Graphics Card"
+                            data-price="35129.99">
+                        + Cart
+                    </button>
+                </div>
+            </div>
+        </article>
+
+        <!-- PRODUCT 2 -->
+        <article class="product-card-wrapper">
+            <div class="product-image-container">
+                <img src="GPU2.jpg"
+                     alt="Triple-Fan Red Gaming Graphics Card" loading="lazy">
+            </div>
+
+            <div class="product-details-bottom">
+                <div class="product-info-header">
+                    <h3>Triple-Fan Red Gaming Graphics Card</h3>
+                    <p class="price">₱4,449.99</p>
+                </div>
+
+                <p class="product-description">Triple-fan gaming graphics card with red accent lighting and a robust cooling shroud.</p>
+
+                <div class="product-card-actions">
+                    <button class="btn-action add-to-cart-btn"
+                            type="button"
+                            data-name="Triple-Fan Red Gaming Graphics Card"
+                            data-price="4449.99">
+                        + Cart
+                    </button>
+                </div>
+            </div>
+        </article>
+
+        <!-- PRODUCT 3 -->
+        <article class="product-card-wrapper">
+            <div class="product-image-container">
+                <img src="GPU4.jpg"
+                     alt="Next-Gen Ray Tracing GPU" loading="lazy">
+            </div>
+
+            <div class="product-details-bottom">
+                <div class="product-info-header">
+                    <h3>Next-Gen Ray Tracing GPU</h3>
+                    <p class="price">₱5,799.99</p>
+                </div>
+
+                <p class="product-description">
+                    Uncompromising graphical fidelity equipped with advanced real-time ray tracing cores and AI upscaling.
+                </p>
+
+                <div class="product-card-actions">
+                    <button class="btn-action add-to-cart-btn"
+                            type="button"
+                            data-name="Next-Gen Ray Tracing GPU"
+                            data-price="5799.99">
+                        + Cart
+                    </button>
+                </div>
+            </div>
+        </article>
+
+        <!-- PRODUCT 4 -->
+        <article class="product-card-wrapper">
+            <div class="product-image-container">
+                <img src="GPU3.jpg"
+                     alt="RTX 5080 Super Graphics Card" loading="lazy">
+            </div>
+
+            <div class="product-details-bottom">
+                <div class="product-info-header">
+                    <h3>RTX 5080 Super Graphics Card</h3>
+                    <p class="price">₱65,000.00</p>
+                </div>
+
+                <p class="product-description">
+                    The ultimate enthusiast-tier powerhouse engineered for extreme 4K gaming and heavy creative workflows.
+                </p>
+
+                <div class="product-card-actions">
+                    <button class="btn-action add-to-cart-btn"
+                            type="button"
+                            data-name="RTX 5080 Super Graphics Card"
+                            data-price="65000.00">
+                        + Cart
+                    </button>
+                </div>
+            </div>
+        </article>
+
+        <!-- PRODUCT 5 -->
+        <article class="product-card-wrapper">
+            <div class="product-image-container">
+                <img src="GPU5.jpg"
+                     alt="MSI Triple-Fan Gaming Graphics Card" loading="lazy">
+            </div>
+
+            <div class="product-details-bottom">
+                <div class="product-info-header">
+                    <h3>MSI Triple-Fan Gaming Graphics Card</h3>
+                    <p class="price">₱5,590.00</p>
+                </div>
+
+                <p class="product-description">Triple-fan MSI gaming graphics card with a high-performance cooling design.</p>
+
+                <div class="product-card-actions">
+                    <button class="btn-action add-to-cart-btn"
+                            type="button"
+                            data-name="MSI Triple-Fan Gaming Graphics Card"
+                            data-price="5590.00">
+                        + Cart
+                    </button>
+                </div>
+            </div>
+        </article>
+
+        <!-- PRODUCT 6 -->
+        <article class="product-card-wrapper">
+            <div class="product-image-container">
+                <img src="GPU6.jpg"
+                     alt="MSI RTX 5060 8GB GDDR7 Shadow 2X" loading="lazy">
+            </div>
+
+            <div class="product-details-bottom">
+                <div class="product-info-header">
+                    <h3>MSI RTX 5060 8GB GDDR7 Shadow 2X</h3>
+                    <p class="price">₱6,329.99</p>
+                </div>
+
+                <p class="product-description">
+                    Next-gen GDDR7 memory speeds packed into a compact, dual-fan footprint for mainstream builds.
+                </p>
+
+                <div class="product-card-actions">
+                    <button class="btn-action add-to-cart-btn"
+                            type="button"
+                            data-name="MSI RTX 5060 8GB GDDR7 Shadow 2X"
+                            data-price="6329.99">
+                        + Cart
+                    </button>
+                </div>
+            </div>
+        </article>
+
+    </section>
+</main>
+
+<!-- CART -->
+<div class="modal-overlay"
+     id="cartModal"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="cartTitle">
+
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="cartTitle">Your Shopping Cart</h2>
+
+            <button class="close-btn"
+                    id="closeModal"
+                    type="button"
+                    aria-label="Close cart">
+                &times;
+            </button>
+        </div>
+
+        <div class="cart-items-list" id="cartItemsContainer"></div>
+
+        <div class="cart-total">
+            <span>Total:</span>
+            <span id="cartTotalPrice">₱0.00</span>
+        </div>
+
+        <div class="checkout-actions">
+            <button class="btn-clear" id="clearCartBtn" type="button">
+                Clear
+            </button>
+
+            <button class="btn-checkout" id="processCheckoutBtn" type="button">
+                Proceed to Checkout
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer id="contact">
+    <div class="footer-content">
+        <div class="footer-brand">AUREX PRIME</div>
+
+        <div class="footer-contact">
+            <p>Email: aurexprime@gmail.com</p>
+            <p>Phone: +63 912 345 6789</p>
+            <p>Quezon City, Philippines</p>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <p>&copy; 2026 Aurex Prime. All rights reserved.</p>
+    </div>
+</footer>
+
+<script>
+"use strict";
+
+const CART_KEY = "aurex_cart";
+
+function getCart() {
+    try {
+        const cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+        return Array.isArray(cart) ? cart : [];
+    } catch {
+        return [];
+    }
+}
+
+function saveCart(cart) {
+    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    updateCartUI();
+}
+
+function formatPrice(price) {
+    return "₱" + Number(price).toLocaleString("en-PH", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+const cartCount = document.getElementById("cartCount");
+const cartModal = document.getElementById("cartModal");
+const cartModalBtn = document.getElementById("cartModalBtn");
+const closeModal = document.getElementById("closeModal");
+const cartItemsContainer = document.getElementById("cartItemsContainer");
+const cartTotalPrice = document.getElementById("cartTotalPrice");
+const clearCartBtn = document.getElementById("clearCartBtn");
+const processCheckoutBtn = document.getElementById("processCheckoutBtn");
+const checkoutNav = document.getElementById("checkoutNav");
+
+function updateCartUI() {
+    const cart = getCart();
+
+    cartCount.textContent = cart.length;
+    cartItemsContainer.innerHTML = "";
+
+    if (!cart.length) {
+        const empty = document.createElement("p");
+        empty.className = "empty-cart";
+        empty.textContent = "Your cart is empty.";
+        cartItemsContainer.appendChild(empty);
+        cartTotalPrice.textContent = "₱0.00";
+        return;
+    }
+
+    let total = 0;
+
+    cart.forEach((item, index) => {
+        const price = Number(item.price) || 0;
+        total += price;
+
+        const itemElement = document.createElement("div");
+        itemElement.className = "cart-item";
+
+        const name = document.createElement("span");
+        name.className = "cart-item-title";
+        name.textContent = item.name;
+
+        const right = document.createElement("div");
+        right.className = "cart-item-right";
+
+        const priceElement = document.createElement("span");
+        priceElement.className = "cart-item-price";
+        priceElement.textContent = formatPrice(price);
+
+        const remove = document.createElement("button");
+        remove.className = "remove-btn";
+        remove.type = "button";
+        remove.textContent = "×";
+        remove.title = "Remove item";
+
+        remove.addEventListener("click", () => removeItem(index));
+
+        right.append(priceElement, remove);
+        itemElement.append(name, right);
+        cartItemsContainer.appendChild(itemElement);
+    });
+
+    cartTotalPrice.textContent = formatPrice(total);
+}
+
+/* ADD TO CART */
+document.querySelectorAll(".add-to-cart-btn").forEach(button => {
+    button.addEventListener("click", () => {
+        const name = button.dataset.name;
+        const price = Number(button.dataset.price);
+
+        if (!name || !Number.isFinite(price)) return;
+
+        const cart = getCart();
+
+        cart.push({
+            name: name,
+            price: price
+        });
+
+        saveCart(cart);
+
+        const originalText = button.textContent;
+
+        button.textContent = "✓ Added";
+        button.classList.add("added");
+
+        setTimeout(() => {
+            button.textContent = originalText;
+            button.classList.remove("added");
+        }, 700);
+    });
+});
+
+/* REMOVE */
+function removeItem(index) {
+    const cart = getCart();
+
+    if (index < 0 || index >= cart.length) return;
+
+    cart.splice(index, 1);
+    saveCart(cart);
+}
+
+/* OPEN CART */
+function openCart() {
+    updateCartUI();
+    cartModal.classList.add("show");
+    document.body.style.overflow = "hidden";
+}
+
+/* CLOSE CART */
+function closeCart() {
+    cartModal.classList.remove("show");
+    document.body.style.overflow = "";
+}
+
+cartModalBtn.addEventListener("click", openCart);
+closeModal.addEventListener("click", closeCart);
+
+/* CLICK OUTSIDE */
+cartModal.addEventListener("click", event => {
+    if (event.target === cartModal) {
+        closeCart();
+    }
+});
+
+/* ESCAPE */
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        closeCart();
+    }
+});
+
+/* CLEAR */
+clearCartBtn.addEventListener("click", () => {
+    saveCart([]);
+});
+
+/* CHECKOUT */
+processCheckoutBtn.addEventListener("click", () => {
+    const cart = getCart();
+
+    if (!cart.length) {
+        alert("Your cart is empty!");
+        return;
+    }
+
+    window.location.href = "checkout.html";
+});
+
+/* CHECKOUT NAV */
+if (checkoutNav) checkoutNav.addEventListener("click", event => {
+    if (getCart().length > 0) {
+        event.preventDefault();
+        openCart();
+    }
+});
+
+/* SYNC BETWEEN TABS */
+window.addEventListener("storage", event => {
+    if (event.key === CART_KEY) {
+        updateCartUI();
+    }
+});
+
+/* INITIALIZE */
+updateCartUI();
+</script>
+
+<script src="chat-support.js" defer></script>
+</body>
+</html>
